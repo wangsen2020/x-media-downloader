@@ -1,5 +1,8 @@
 // Pure product-site URL helpers. Only version, language, and install date.
 export const SITE = 'https://xdown.goodexts.com';
+export const CHROME_STORE_REVIEW_URL =
+  'https://chromewebstore.google.com/detail/x-twitter-video-downloade/honcfokhpcchcffjhaahkcjiifkidolm/reviews';
+export const FEEDBACK_URL = 'https://github.com/wangsen2020/x-media-downloader/issues';
 
 export function siteLocalePrefix(uiLang) {
   const lang = String(uiLang || '').toLowerCase();

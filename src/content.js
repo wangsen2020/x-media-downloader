@@ -351,6 +351,10 @@
         // Retry only skipped media, never a photo set already started successfully.
         requestDownload(info, choice, true, duplicates.length === 1 ? duplicates[0] : undefined);
       } : undefined);
+    const reviewHit = results.find((r) => r && r.res && r.res.reviewPrompt);
+    if (reviewHit && typeof showReviewModal === 'function') {
+      showReviewModal(reviewHit.res.reviewPrompt);
+    }
   }
 
   function showDriveAuthModal(onConfirm) {
@@ -410,6 +414,161 @@
     overlay.appendChild(card);
     document.body.appendChild(overlay);
     okBtn.focus();
+  }
+
+  function isPageDark() {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return true;
+    }
+    try {
+      const bg = getComputedStyle(document.body).backgroundColor || '';
+      const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (m) {
+        const lum = 0.2126 * Number(m[1]) + 0.7152 * Number(m[2]) + 0.0722 * Number(m[3]);
+        if (lum < 128) return true;
+      }
+    } catch (_) {
+      /* ignore */
+    }
+    return false;
+  }
+
+  function sendReviewAction(action) {
+    if (!contextValid()) return;
+    try {
+      chrome.runtime.sendMessage({ type: 'xvd:review-action', action });
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  function showReviewModal(info) {
+    document.getElementById('xvd-review-modal')?.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'xvd-review-modal';
+    overlay.className = 'xvd-review' + (isPageDark() ? ' xvd-review--dark' : '');
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'xvd-review-title');
+    if (String(uiLang() || '').toLowerCase().startsWith('ar')) {
+      overlay.setAttribute('dir', 'rtl');
+    }
+
+    const card = document.createElement('div');
+    card.className = 'xvd-review__card';
+
+    const head = document.createElement('div');
+    head.className = 'xvd-review__head';
+
+    const stars = document.createElement('div');
+    stars.className = 'xvd-review__stars';
+    stars.setAttribute('aria-hidden', 'true');
+    const starPath = 'M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.46l-5.87 3.08 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z';
+    for (let i = 0; i < 5; i++) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('width', '18');
+      svg.setAttribute('height', '18');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', starPath);
+      svg.appendChild(path);
+      stars.appendChild(svg);
+    }
+
+    const headRight = document.createElement('div');
+    headRight.className = 'xvd-review__head-right';
+
+    let leftSec = 10;
+    let paused = false;
+    const timerEl = document.createElement('span');
+    timerEl.className = 'xvd-review__timer';
+    timerEl.textContent = t('reviewModalCountdown', leftSec);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'xvd-review__close';
+    closeBtn.title = t('toastClose');
+    closeBtn.setAttribute('aria-label', t('toastClose'));
+    closeBtn.textContent = '×';
+
+    headRight.appendChild(timerEl);
+    headRight.appendChild(closeBtn);
+    head.appendChild(stars);
+    head.appendChild(headRight);
+
+    const title = document.createElement('h3');
+    title.id = 'xvd-review-title';
+    title.className = 'xvd-review__title';
+    title.textContent = t('reviewModalTitle', (info && info.count) || 5);
+
+    const desc = document.createElement('p');
+    desc.className = 'xvd-review__desc';
+    desc.textContent = t('reviewModalDesc');
+
+    const ctaBtn = document.createElement('button');
+    ctaBtn.type = 'button';
+    ctaBtn.className = 'xvd-review__cta';
+    ctaBtn.textContent = t('reviewModalRateBtn');
+
+    const footer = document.createElement('div');
+    footer.className = 'xvd-review__footer';
+
+    const feedbackBtn = document.createElement('button');
+    feedbackBtn.type = 'button';
+    feedbackBtn.className = 'xvd-review__link';
+    feedbackBtn.textContent = t('reviewModalFeedbackBtn');
+
+    footer.appendChild(feedbackBtn);
+
+    card.appendChild(head);
+    card.appendChild(title);
+    card.appendChild(desc);
+    card.appendChild(ctaBtn);
+    card.appendChild(footer);
+    overlay.appendChild(card);
+
+    let tickId = 0;
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      clearInterval(tickId);
+      document.removeEventListener('keydown', onKey, true);
+      overlay.remove();
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+    };
+    document.addEventListener('keydown', onKey, true);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) close();
+    });
+    closeBtn.addEventListener('click', close);
+    card.addEventListener('mouseenter', () => {
+      paused = true;
+    });
+    card.addEventListener('mouseleave', () => {
+      paused = false;
+    });
+
+    ctaBtn.addEventListener('click', () => {
+      close();
+      sendReviewAction('reviewed');
+    });
+    feedbackBtn.addEventListener('click', () => {
+      close();
+      sendReviewAction('feedback');
+    });
+
+    tickId = setInterval(() => {
+      if (paused || closed) return;
+      leftSec = Math.max(0, leftSec - 1);
+      timerEl.textContent = t('reviewModalCountdown', leftSec);
+      if (leftSec <= 0) close();
+    }, 1000);
+
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => overlay.classList.add('xvd-review--in'));
   }
 
   async function requestDriveUpload(info, fresh, force = false, skipAuthPrompt = false) {

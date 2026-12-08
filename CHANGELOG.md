@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+
+- Add a centered review prompt modal on X after 5 user-initiated single-post downloads (repeating at most 3 times: 5th, 20th, and 35th downloads).
+- Include a 10-second hover-pausable countdown, top-right close button, Backdrop/Escape dismissal, direct Chrome Web Store review link, and issue-feedback link.
+- Support light/dark X themes, RTL (`ar`) layout, and all 12 extension locales.
+
 ## 1.5.4
 
 - Open a localized product welcome page on first install instead of the options page.

@@ -894,5 +894,32 @@
   },
   "toastDriveViewQueue": {
     "message": "クリックしてアップロードキューを開く"
+  },
+  "reviewModalTitle": {
+    "message": "$COUNT$ 件のメディアを保存しました",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "reviewModalDesc": {
+    "message": "この拡張機能は無料のオープンソースです。便利だと感じたら、Chrome ウェブストアで 10 秒のレビューをお願いします！"
+  },
+  "reviewModalRateBtn": {
+    "message": "ストアでレビューを書く"
+  },
+  "reviewModalFeedbackBtn": {
+    "message": "不具合を報告"
+  },
+  "reviewModalCountdown": {
+    "message": "$SEC$s",
+    "placeholders": {
+      "sec": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
   }
 }

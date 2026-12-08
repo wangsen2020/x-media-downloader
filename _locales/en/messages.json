@@ -894,5 +894,32 @@
   },
   "toastDriveViewQueue": {
     "message": "Click to view in upload queue"
+  },
+  "reviewModalTitle": {
+    "message": "Saved $COUNT$ media files for you",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "reviewModalDesc": {
+    "message": "This extension is free and open source. If it helps you, a quick 10-second review on the Chrome Web Store means a lot!"
+  },
+  "reviewModalRateBtn": {
+    "message": "Leave a review"
+  },
+  "reviewModalFeedbackBtn": {
+    "message": "Report an issue"
+  },
+  "reviewModalCountdown": {
+    "message": "$SEC$s",
+    "placeholders": {
+      "sec": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
   }
 }

@@ -516,3 +516,248 @@ body > #xvd-batch a.xvd-batch__link[hidden] {
   font-size: 22px;
   line-height: 1;
 }
+
+/* Centered review prompt modal. Scoped to body > #xvd-review-modal (1,0,1). */
+body > #xvd-review-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  margin: 0;
+  background: rgba(15, 20, 25, 0.48);
+  font: 400 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+body > #xvd-review-modal.xvd-review--in {
+  opacity: 1;
+}
+
+body > #xvd-review-modal .xvd-review__card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(390px, calc(100vw - 32px));
+  padding: 18px 20px 16px;
+  margin: 0;
+  border: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #0f1419;
+  box-shadow: 0 0 0 1px rgba(15, 20, 25, 0.08), 0 16px 40px rgba(0, 0, 0, 0.28);
+  transform: translateY(8px) scale(0.98);
+  transition: transform 0.2s ease;
+}
+
+body > #xvd-review-modal.xvd-review--in .xvd-review__card {
+  transform: translateY(0) scale(1);
+}
+
+body > #xvd-review-modal .xvd-review__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+}
+
+body > #xvd-review-modal .xvd-review__stars {
+  display: flex;
+  align-items: center;
+}
+
+body > #xvd-review-modal .xvd-review__stars svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 3px;
+  fill: #f59e0b;
+}
+
+body > #xvd-review-modal .xvd-review__stars svg:last-child {
+  margin-inline-end: 0;
+}
+
+body > #xvd-review-modal .xvd-review__head-right {
+  display: flex;
+  align-items: center;
+}
+
+body > #xvd-review-modal .xvd-review__timer {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  margin-inline-end: 10px;
+  border-radius: 9999px;
+  background: rgba(15, 20, 25, 0.06);
+  color: #536471;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+body > #xvd-review-modal button.xvd-review__close {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: #536471;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+body > #xvd-review-modal button.xvd-review__close:hover,
+body > #xvd-review-modal button.xvd-review__close:focus-visible {
+  background: rgba(15, 20, 25, 0.08);
+  color: #0f1419;
+  outline: none;
+}
+
+body > #xvd-review-modal .xvd-review__title {
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: inherit;
+}
+
+body > #xvd-review-modal .xvd-review__desc {
+  margin: 0 0 16px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #536471;
+}
+
+body > #xvd-review-modal button.xvd-review__cta {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 36px;
+  padding: 0 16px;
+  margin: 0 0 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: #1d9bf0;
+  color: #ffffff;
+  font: 700 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+body > #xvd-review-modal button.xvd-review__cta:hover,
+body > #xvd-review-modal button.xvd-review__cta:focus-visible {
+  background: #1a8cd8;
+  outline: none;
+}
+
+body > #xvd-review-modal .xvd-review__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+}
+
+body > #xvd-review-modal button.xvd-review__link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 8px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: #536471;
+  opacity: 0.8;
+  font: 500 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+body > #xvd-review-modal button.xvd-review__link:hover,
+body > #xvd-review-modal button.xvd-review__link:focus-visible {
+  color: #0f1419;
+  text-decoration: underline;
+  outline: none;
+}
+
+body > #xvd-review-modal.xvd-review--dark .xvd-review__card {
+  background: #15202b;
+  color: #e7e9ea;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+body > #xvd-review-modal.xvd-review--dark .xvd-review__timer {
+  background: rgba(255, 255, 255, 0.1);
+  color: #8b98a5;
+}
+
+body > #xvd-review-modal.xvd-review--dark button.xvd-review__close {
+  color: #8b98a5;
+}
+
+body > #xvd-review-modal.xvd-review--dark button.xvd-review__close:hover,
+body > #xvd-review-modal.xvd-review--dark button.xvd-review__close:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  color: #e7e9ea;
+}
+
+body > #xvd-review-modal.xvd-review--dark .xvd-review__desc,
+body > #xvd-review-modal.xvd-review--dark button.xvd-review__link {
+  color: #8b98a5;
+}
+
+body > #xvd-review-modal.xvd-review--dark button.xvd-review__link:hover,
+body > #xvd-review-modal.xvd-review--dark button.xvd-review__link:focus-visible {
+  color: #e7e9ea;
+}
+
+@media (prefers-color-scheme: dark) {
+  body > #xvd-review-modal .xvd-review__card {
+    background: #15202b;
+    color: #e7e9ea;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 16px 40px rgba(0, 0, 0, 0.6);
+  }
+  body > #xvd-review-modal .xvd-review__timer {
+    background: rgba(255, 255, 255, 0.1);
+    color: #8b98a5;
+  }
+  body > #xvd-review-modal button.xvd-review__close {
+    color: #8b98a5;
+  }
+  body > #xvd-review-modal button.xvd-review__close:hover,
+  body > #xvd-review-modal button.xvd-review__close:focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+    color: #e7e9ea;
+  }
+  body > #xvd-review-modal .xvd-review__desc,
+  body > #xvd-review-modal button.xvd-review__link {
+    color: #8b98a5;
+  }
+  body > #xvd-review-modal button.xvd-review__link:hover,
+  body > #xvd-review-modal button.xvd-review__link:focus-visible {
+    color: #e7e9ea;
+  }
+}

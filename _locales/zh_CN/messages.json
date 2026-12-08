@@ -894,5 +894,32 @@
   },
   "toastDriveViewQueue": {
     "message": "点击查看上传队列并定位"
+  },
+  "reviewModalTitle": {
+    "message": "已帮你成功保存 $COUNT$ 个媒体",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "reviewModalDesc": {
+    "message": "本插件免费开源且持续维护。如果觉得顺手，欢迎花 10 秒去商店留个评价支持一下！"
+  },
+  "reviewModalRateBtn": {
+    "message": "去商店留个评价"
+  },
+  "reviewModalFeedbackBtn": {
+    "message": "遇到问题"
+  },
+  "reviewModalCountdown": {
+    "message": "$SEC$s",
+    "placeholders": {
+      "sec": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
   }
 }
