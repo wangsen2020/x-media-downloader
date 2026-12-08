@@ -894,5 +894,32 @@
   },
   "toastDriveViewQueue": {
     "message": "點擊查看上傳佇列並定位"
+  },
+  "reviewModalTitle": {
+    "message": "已幫你成功儲存 $COUNT$ 個媒體",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "reviewModalDesc": {
+    "message": "本擴充功能免費開源且持續維護。如果覺得好用，歡迎花 10 秒到商店留下評價支持一下！"
+  },
+  "reviewModalRateBtn": {
+    "message": "前往商店評價"
+  },
+  "reviewModalFeedbackBtn": {
+    "message": "回報問題"
+  },
+  "reviewModalCountdown": {
+    "message": "$SEC$s",
+    "placeholders": {
+      "sec": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
   }
 }

@@ -894,5 +894,32 @@
   },
   "toastDriveViewQueue": {
     "message": "انقر للعرض في قائمة الرفع"
+  },
+  "reviewModalTitle": {
+    "message": "تم حفظ $COUNT$ ملفات وسائط لك",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "reviewModalDesc": {
+    "message": "هذه الإضافة مجانية ومفتوحة المصدر. إذا كانت مفيدة لك، فإن تقييمًا سريعًا في 10 ثوانٍ على متجر Chrome يعني الكثير!"
+  },
+  "reviewModalRateBtn": {
+    "message": "ترك تقييم"
+  },
+  "reviewModalFeedbackBtn": {
+    "message": "الإبلاغ عن مشكلة"
+  },
+  "reviewModalCountdown": {
+    "message": "$SEC$s",
+    "placeholders": {
+      "sec": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
   }
 }

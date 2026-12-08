@@ -20,10 +20,12 @@ import {
   enqueueGDriveTasks,
   updateGDriveTasksWhere,
   getGDriveUploaded,
+  recordDownloadForReview,
+  setReviewStatus,
 } from './lib/store.js';
 import { isDriveAuthorized } from './lib/gdrive.js';
 import { t } from './lib/i18n.js';
-import { welcomeUrl, uninstallUrl } from './lib/site.js';
+import { welcomeUrl, uninstallUrl, CHROME_STORE_REVIEW_URL, FEEDBACK_URL } from './lib/site.js';
 
 const SESSION_PREFIX = 'media:';
 const DOWNLOAD_TAB_PREFIX = 'dl:';
@@ -234,7 +236,10 @@ async function startDownload(req, origin) {
 
   await rememberDownloadOrigin(downloadId, origin).catch(() => {});
   await attachDownload(entry, downloadId);
-  return { ok: true, filename, label, downloadId, key: entry.key };
+  const review = !req.batchId ? await recordDownloadForReview().catch(() => null) : null;
+  const res = { ok: true, filename, label, downloadId, key: entry.key };
+  if (review && review.shouldShow) res.reviewPrompt = { count: review.count };
+  return res;
 }
 
 const SIZE_MAP = { orig: 'orig', large: 'large', medium: 'medium', small: 'small' };
@@ -317,10 +322,11 @@ async function startImageDownload(req, origin) {
   }
 
   if (!started) throw new Error(t('toastErrImagesFailed'));
+  const review = !req.batchId ? await recordDownloadForReview().catch(() => null) : null;
   const folder = firstName.includes('/')
     ? firstName.slice(0, firstName.lastIndexOf('/'))
     : t('optionsFolderDownloads');
-  return {
+  const res = {
     ok: true,
     count: started,
     filename: firstName,
@@ -329,6 +335,8 @@ async function startImageDownload(req, origin) {
     downloadId: downloadIds[0],
     downloadIds,
   };
+  if (review && review.shouldShow) res.reviewPrompt = { count: review.count };
+  return res;
 }
 
 // --- download progress -> history ---------------------------------------
@@ -485,6 +493,23 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (text) chrome.action.setBadgeBackgroundColor({ color: '#1d9bf0', tabId });
     }
     sendResponse({ ok: true });
+    return true;
+  }
+
+  if (msg.type === 'xvd:review-action') {
+    const action = msg.action;
+    (async () => {
+      if (action === 'reviewed') {
+        await setReviewStatus('reviewed');
+        await chrome.tabs.create({ url: CHROME_STORE_REVIEW_URL });
+      } else if (action === 'feedback') {
+        await setReviewStatus('dismissed');
+        await chrome.tabs.create({ url: FEEDBACK_URL });
+      } else {
+        await setReviewStatus('dismissed');
+      }
+      sendResponse({ ok: true });
+    })().catch((e) => sendResponse({ ok: false, error: String(e.message || e) }));
     return true;
   }
 });

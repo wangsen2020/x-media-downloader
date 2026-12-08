@@ -20,7 +20,12 @@ const HISTORY_KEY = 'history';
 const DOWNLOADED_KEY = 'downloaded';
 const GDRIVE_TASKS_KEY = 'gdriveTasks';
 const GDRIVE_UPLOADED_KEY = 'gdriveUploaded';
+const REVIEW_KEY = 'reviewPrompt';
 const MAX_GDRIVE_TASKS = 200;
+
+export const REVIEW_FIRST_THRESHOLD = 5;
+export const REVIEW_REPEAT_STEP = 15;
+export const REVIEW_MAX_SHOWS = 3;
 let lock = Promise.resolve();
 
 // Keep failed writes from poisoning the queue for later downloads.
@@ -307,5 +312,55 @@ export async function recordGDriveUploaded(mediaKey, info) {
     const keys = Object.keys(map).sort((a, b) => map[a].at - map[b].at);
     for (const k of keys.slice(0, Math.max(0, keys.length - 10000))) delete map[k];
     await chrome.storage.local.set({ [GDRIVE_UPLOADED_KEY]: map });
+  });
+}
+
+// --- Review prompt state --------------------------------------------------
+
+function normalizeReviewState(raw) {
+  const s = raw && typeof raw === 'object' ? raw : {};
+  const downloads = Number.isFinite(Number(s.downloads)) ? Math.max(0, Math.floor(Number(s.downloads))) : 0;
+  const shownCount = Number.isFinite(Number(s.shownCount)) ? Math.max(0, Math.floor(Number(s.shownCount))) : 0;
+  const nextThreshold = Number.isFinite(Number(s.nextThreshold))
+    ? Math.max(REVIEW_FIRST_THRESHOLD, Math.floor(Number(s.nextThreshold)))
+    : REVIEW_FIRST_THRESHOLD;
+  const status = s.status === 'reviewed' || s.status === 'dismissed' ? s.status : 'pending';
+  const updatedAt = Number.isFinite(Number(s.updatedAt)) ? Number(s.updatedAt) : 0;
+  return { downloads, shownCount, nextThreshold, status, updatedAt };
+}
+
+export async function getReviewState() {
+  const got = await chrome.storage.local.get(REVIEW_KEY);
+  return normalizeReviewState(got && got[REVIEW_KEY]);
+}
+
+export function recordDownloadForReview() {
+  return withLock(async () => {
+    const state = await getReviewState();
+    state.downloads += 1;
+    let shouldShow = false;
+    if (
+      state.status === 'pending' &&
+      state.shownCount < REVIEW_MAX_SHOWS &&
+      state.downloads >= state.nextThreshold
+    ) {
+      shouldShow = true;
+      state.shownCount += 1;
+      state.nextThreshold = state.downloads + REVIEW_REPEAT_STEP;
+    }
+    state.updatedAt = Date.now();
+    await chrome.storage.local.set({ [REVIEW_KEY]: state });
+    return { shouldShow, count: state.downloads, state };
+  });
+}
+
+export function setReviewStatus(status) {
+  const normalized = status === 'reviewed' ? 'reviewed' : 'dismissed';
+  return withLock(async () => {
+    const state = await getReviewState();
+    state.status = normalized;
+    state.updatedAt = Date.now();
+    await chrome.storage.local.set({ [REVIEW_KEY]: state });
+    return state;
   });
 }

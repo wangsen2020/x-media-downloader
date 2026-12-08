@@ -894,5 +894,32 @@
   },
   "toastDriveViewQueue": {
     "message": "Clique para ver na fila de envio"
+  },
+  "reviewModalTitle": {
+    "message": "$COUNT$ arquivos de mídia salvos",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "reviewModalDesc": {
+    "message": "Esta extensão é gratuita e de código aberto. Se ela está ajudando você, uma avaliação de 10 segundos na Chrome Web Store faz toda a diferença!"
+  },
+  "reviewModalRateBtn": {
+    "message": "Deixar uma avaliação"
+  },
+  "reviewModalFeedbackBtn": {
+    "message": "Relatar um problema"
+  },
+  "reviewModalCountdown": {
+    "message": "$SEC$s",
+    "placeholders": {
+      "sec": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
   }
 }

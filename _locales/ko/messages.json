@@ -894,5 +894,32 @@
   },
   "toastDriveViewQueue": {
     "message": "클릭하여 업로드 대기열 보기"
+  },
+  "reviewModalTitle": {
+    "message": "미디어 $COUNT$개를 성공적으로 저장했습니다",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "reviewModalDesc": {
+    "message": "이 확장 프로그램은 무료 오픈 소스입니다. 유용하게 사용하셨다면 Chrome 웹 스토어에 10초만 리뷰를 남겨 주세요!"
+  },
+  "reviewModalRateBtn": {
+    "message": "스토어에 리뷰 남기기"
+  },
+  "reviewModalFeedbackBtn": {
+    "message": "문제 신고"
+  },
+  "reviewModalCountdown": {
+    "message": "$SEC$s",
+    "placeholders": {
+      "sec": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
   }
 }
