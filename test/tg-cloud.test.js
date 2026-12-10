@@ -6,7 +6,7 @@ test('TG bridge selects the requested MP4, preserves its identity on retry and r
   let receive;
   let result = { ok: true, version: '0.4.0', configured: true };
   const sent = [];
-  const storeId = 'lpailacknobaagjepiggaiknpijlfblj';
+  const storeId = 'okalilfakkdecbfnginggkbgnobdkgbe';
   const localId = 'acmhmlgenhbhnfojlfonnhjiaknnlefb';
   let storeOnline = true;
   const targets = [];
@@ -69,6 +69,6 @@ test('TG bridge selects the requested MP4, preserves its identity on retry and r
   result = { ok: true, status: 'queued', taskId: 'b' };
   assert.deepEqual(await send({ ...req, targetId: local.targetId }), result);
   assert.deepEqual(targets.splice(0), [storeId, localId, localId]);
-  assert.equal((await send({ ...req, targetId: 'unknown' })).ok, false);
+  assert.equal((await send({ ...req, targetId: 'lpailacknobaagjepiggaiknpijlfblj' })).ok, false);
   assert.deepEqual(targets, []);
 });

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1
+
+- Use the TG Cloud Drive item registered under its release publisher when saving X videos.
+
 ## 1.8.0
 
 - Save the selected-quality MP4 and its poster to TG Cloud Drive from the video download menu.
