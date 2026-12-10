@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0
+
+- Save the selected-quality MP4 and its poster to TG Cloud Drive from the video download menu.
+
 ## 1.7.0
 
 - Add a centered review prompt modal on X after 5 user-initiated single-post downloads (repeating at most 3 times: 5th, 20th, and 35th downloads).
