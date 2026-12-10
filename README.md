@@ -28,7 +28,7 @@ get wrong:
 | **Manual cloud backup** | Right-click any download button → **Upload to Google Drive** to stream videos, GIFs, and photos directly to `X Media Downloader/@user` using least-privilege `drive.file` access, 4 MB resumable chunks, and 3-layer deduplication (`mediaKey` + `name` + `sha256Checksum`). |
 | **Website Card videos** | Extracts 1080p/720p MP4 variants embedded inside X Website Cards (`unified_card`) as well as standard tweets, GIFs, and multi-photo posts. |
 
-**New in 1.8.0 — Save to TG Cloud Drive.** Right-click the download icon on a video post and choose **Save to TG Cloud Drive**. XDown sends the MP4 at your preferred quality and its cover to your configured [TG Cloud Drive extension](https://github.com/wangsen2020/tg-cloud-storage). The drive handles storage in your Telegram channel. A queue confirmation means the drive accepted the task. If the connection drops, check the drive before retrying.
+**Save to TG Cloud Drive (1.8.1).** Right-click the download icon on a video post and choose **Save to TG Cloud Drive**. XDown sends the MP4 at your preferred quality and its cover to your configured [TG Cloud Drive extension](https://github.com/wangsen2020/tg-cloud-storage). The drive handles storage in your Telegram channel. A queue confirmation means the drive accepted the task. If the connection drops, check the drive before retrying.
 
 Local downloads are free and work without a TG Cloud Drive account.
 

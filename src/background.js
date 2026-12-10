@@ -203,7 +203,7 @@ async function resolveVideoFile(req) {
   return { settings, record, chosen, label, screenName, tweetUrl, filename };
 }
 
-const TG_STORE_ID = 'lpailacknobaagjepiggaiknpijlfblj';
+const TG_STORE_ID = 'okalilfakkdecbfnginggkbgnobdkgbe';
 const TG_LOCAL_ID = 'acmhmlgenhbhnfojlfonnhjiaknnlefb';
 
 async function sendToTgCloud(targetId, message) {
