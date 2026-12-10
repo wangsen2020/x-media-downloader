@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "Twitter Video Downloader for X – Save MP4, GIFs & Photos in 1080p",
+    "message": "Free Twitter Video Downloader for X – MP4, GIFs & Photos",
     "description": "Extension name shown in the browser and the Chrome Web Store"
   },
   "extDesc": {
-    "message": "Fast X & Twitter media downloader: save 1080p MP4 videos, GIFs, and original photos in one click or batch download a full profile.",
+    "message": "Free X video and photo downloads. Save HD MP4s individually or in batches, choose quality, or send a video to TG Cloud Drive.",
     "description": "Short extension summary (Chrome Web Store search-result text, max 132 chars)"
   },
   "popupTitle": {
@@ -735,8 +735,29 @@
   "optionsTabUploads": {
     "message": "Google Drive"
   },
+  "menuSaveTg": {
+    "message": "Save to TG Cloud Drive"
+  },
+  "menuInstallTg": {
+    "message": "Install TG Cloud Drive"
+  },
+  "tgInstallHint": {
+    "message": "TG Cloud Drive is unavailable. Open the project for installation instructions."
+  },
+  "tgDisconnected": {
+    "message": "TG Cloud Drive stopped responding. Check whether it is enabled and check your drive before retrying. Open installation help."
+  },
+  "tgSaved": {
+    "message": "Saved to TG Cloud Drive."
+  },
+  "tgAccepted": {
+    "message": "TG Cloud Drive accepted the upload task."
+  },
+  "tgConfigure": {
+    "message": "Finish setting up TG Cloud Drive, then try again."
+  },
   "menuUploadDrive": {
-    "message": "↗ Upload to Google Drive"
+    "message": "Upload to Google Drive"
   },
   "toastDriveQueued": {
     "message": "Added $COUNT$ file(s) to Google Drive upload queue",

@@ -96,17 +96,20 @@ test('mixed menu adds original photos after video qualities and lowest tick rema
   }
   const body = new Element();
   const requests = [];
+  const tgMenus = [];
   const ctx = vm.createContext({
     mediaReady: Promise.resolve(), articleMedia: () => ({ kind: 'mixed', images: ['photo'] }),
     closeMenu() {}, document: { createElement: () => new Element(), body },
     t: (key) => key, mediaByTweet: new Map(), settings: { defaultQuality: 'lowest' },
     positionMenu() {}, setTimeout() {}, window: {},
+    addTgItem(menu) { tgMenus.push(menu); },
     requestDownload: (...args) => requests.push(args),
   });
   vm.runInContext(functionSource('async function openQualityMenu', '  let menuCleanup'), ctx);
   const info = { article: {}, kind: 'image', tweetId: '123' };
   await ctx.openQualityMenu({}, info);
   const menu = body.children[0];
+  assert.deepEqual(tgMenus, [menu]);
   assert.equal(menu.children[0].textContent, 'menuDownloadVideo');
   const rows = menu.children.slice(1);
   assert.deepEqual(rows.map((r) => r.children[0].textContent), ['menuHighest', '720p', '480p', '360p', 'menuDownloadImage']);

@@ -164,7 +164,7 @@ async function attachDownload(entry, downloadId) {
   }
 }
 
-async function startDownload(req, origin) {
+async function resolveVideoFile(req) {
   const settings = await getSettings();
   const record = await resolveMedia(req.tweetId, req.record);
   if (!record) throw new Error(t('toastErrNoVideo'));
@@ -177,8 +177,6 @@ async function startDownload(req, origin) {
 
   const quality = req.quality || settings.defaultQuality;
   const chosen = pickVariant(variants, quality) || variants[0];
-  const duplicate = await duplicateResponse(chosen.url, req.force);
-  if (duplicate) return duplicate;
   const label = labelForVariant(chosen);
   const realName = (n) => (n && n !== 'unknown' ? n : null);
   const screenName = realName(record.screenName) || realName(req.screenName) || 'unknown';
@@ -202,6 +200,57 @@ async function startDownload(req, origin) {
     settings.subfolder,
   );
 
+  return { settings, record, chosen, label, screenName, tweetUrl, filename };
+}
+
+const TG_STORE_ID = 'lpailacknobaagjepiggaiknpijlfblj';
+const TG_LOCAL_ID = 'acmhmlgenhbhnfojlfonnhjiaknnlefb';
+
+async function sendToTgCloud(targetId, message) {
+  let timer;
+  try {
+    return await Promise.race([
+      chrome.runtime.sendMessage(targetId, message),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), 5000);
+      }),
+    ]);
+  } catch {
+    return { ok: false, unavailable: true };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function findTgCloud() {
+  for (const targetId of [TG_STORE_ID, TG_LOCAL_ID]) {
+    const reply = await sendToTgCloud(targetId, { type: 'tgcloud:ping' });
+    if (reply?.ok === true && reply.version) return { ...reply, targetId };
+  }
+  return { ok: false, unavailable: true };
+}
+
+async function saveToTgCloud(req) {
+  if (req.targetId !== TG_STORE_ID && req.targetId !== TG_LOCAL_ID) {
+    return { ok: false, unavailable: true };
+  }
+  const { record, chosen, label, tweetUrl, filename } = await resolveVideoFile(req);
+  const url = new URL(chosen.url);
+  if (url.origin !== 'https://video.twimg.com' || !/\.mp4$/i.test(url.pathname)) {
+    throw new Error(t('toastErrNoMp4'));
+  }
+  const mediaId = mediaKeyFromUrl(chosen.url) || url.pathname;
+  return sendToTgCloud(req.targetId, {
+    type: 'tgcloud:save-video', url: chosen.url, poster: record.poster || req.poster || '',
+    filename: filename.split('/').pop(), tweetUrl, quality: label,
+    requestId: `xdown:${req.tweetId}:${mediaId}:${label}`,
+  });
+}
+
+async function startDownload(req, origin) {
+  const { settings, record, chosen, label, screenName, tweetUrl, filename } = await resolveVideoFile(req);
+  const duplicate = await duplicateResponse(chosen.url, req.force);
+  if (duplicate) return duplicate;
   const entry = await addHistoryEntry({
     tweetId: req.tweetId,
     screenName,
@@ -386,6 +435,12 @@ chrome.downloads.onChanged.addListener((delta) => {
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || !msg.type) return;
+
+  if (msg.type === 'xvd:tg-ping' || msg.type === 'xvd:tg-save') {
+    const run = msg.type === 'xvd:tg-ping' ? findTgCloud() : saveToTgCloud(msg);
+    run.then(sendResponse).catch((error) => sendResponse({ ok: false, error: error.message }));
+    return true;
+  }
 
   if (msg.type === 'xvd:media') {
     cacheRecords(msg.records);

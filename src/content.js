@@ -221,7 +221,7 @@
       linkBtn.type = 'button';
       linkBtn.className = 'xvd-toast__link';
       linkBtn.textContent = text;
-      linkBtn.title = t('toastDriveViewQueue');
+      linkBtn.title = extra.linkTitle || t('toastDriveViewQueue');
       linkBtn.addEventListener('click', () => {
         dismiss();
         extra.onOpen();
@@ -641,6 +641,73 @@
     }
   }
 
+  const tgProject = 'https://github.com/wangsen2020/tg-cloud-storage#readme';
+
+  function cloudMenuItem(label, iconPath) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'xvd-menu__item xvd-menu__cloud';
+    button.setAttribute('role', 'menuitem');
+    const ns = 'http://www.w3.org/2000/svg';
+    const icon = document.createElementNS(ns, 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.setAttribute('focusable', 'false');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', iconPath);
+    icon.appendChild(path);
+    const text = document.createElement('span');
+    text.className = 'xvd-menu__label';
+    text.textContent = label;
+    button.append(icon, text);
+    return button;
+  }
+
+  function tgInstallHint(text) {
+    toast(text, '', null, {
+      closable: true, linkTitle: t('menuInstallTg'),
+      onOpen: () => window.open(tgProject, '_blank', 'noopener,noreferrer'),
+    });
+  }
+
+  async function addTgItem(menu, anchor, point, info) {
+    const ping = await chrome.runtime.sendMessage({ type: 'xvd:tg-ping' }).catch(() => null);
+    if (!menu.isConnected) return;
+    const available = ping?.ok === true && Boolean(ping.version);
+    const button = cloudMenuItem(available ? t('menuSaveTg') : t('menuInstallTg'),
+      'M6 18a5 5 0 0 1-1-9.9 7 7 0 0 1 13.4-1.2A5.6 5.6 0 0 1 18 18M12 21V11m-3 3 3-3 3 3');
+    button.addEventListener('click', async (event) => {
+      if (!event.isTrusted) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeMenu();
+      if (!available) return tgInstallHint(t('tgInstallHint'));
+      if (ping.configured === false) {
+        toast(t('tgConfigure'), '', null, { closable: true });
+        return;
+      }
+      const reply = await chrome.runtime.sendMessage({
+        type: 'xvd:tg-save', targetId: ping.targetId, tweetId: info.tweetId, screenName: info.screenName,
+        tweetUrl: `${origin}/${info.screenName}/status/${info.tweetId}`,
+        quality: settings.defaultQuality, record: mediaByTweet.get(info.tweetId),
+        poster: info.article?.querySelector('video[poster]')?.poster || '',
+      }).catch(() => null);
+      if (!reply || reply.unavailable) return tgInstallHint(t('tgDisconnected'));
+      if (reply.error === '请先配置 TG 云盘') {
+        toast(t('tgConfigure'), '', null, { closable: true });
+        return;
+      }
+      if (!reply.ok || !reply.taskId || !['queued', 'done'].includes(reply.status)) {
+        toast(t('toastFailed', reply.error || t('popupUnknownError')), 'error', null, { closable: true });
+        return;
+      }
+      toast(reply.status === 'done' ? t('tgSaved') : t('tgAccepted'),
+        'ok', null, { closable: true });
+    });
+    menu.appendChild(button);
+    positionMenu(menu, anchor, point);
+  }
+
   // X's action bar often sits near the bottom of the viewport, where a menu
   // anchored below the button would be clipped. Flip above when there is no
   // room, and clamp to the viewport on both axes.
@@ -765,14 +832,7 @@
       sep.className = 'xvd-menu__sep';
       menu.appendChild(sep);
 
-      const driveBtn = document.createElement('button');
-      driveBtn.type = 'button';
-      driveBtn.className = 'xvd-menu__item';
-      driveBtn.setAttribute('role', 'menuitem');
-      const driveLabel = document.createElement('span');
-      driveLabel.className = 'xvd-menu__label';
-      driveLabel.textContent = t('menuUploadDrive');
-      driveBtn.appendChild(driveLabel);
+      const driveBtn = cloudMenuItem(t('menuUploadDrive'), 'M5 19 19 5M7 5h12v12');
       driveBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -784,6 +844,7 @@
 
     document.body.appendChild(menu);
     positionMenu(menu, anchor, point);
+    if (!isImage) addTgItem(menu, anchor, point, info);
 
     const onDocClick = (e) => {
       if (!menu.contains(e.target)) closeMenu();

@@ -28,7 +28,9 @@ get wrong:
 | **Manual cloud backup** | Right-click any download button → **Upload to Google Drive** to stream videos, GIFs, and photos directly to `X Media Downloader/@user` using least-privilege `drive.file` access, 4 MB resumable chunks, and 3-layer deduplication (`mediaKey` + `name` + `sha256Checksum`). |
 | **Website Card videos** | Extracts 1080p/720p MP4 variants embedded inside X Website Cards (`unified_card`) as well as standard tweets, GIFs, and multi-photo posts. |
 
-No servers, no tracking, no account. Everything runs locally in your browser.
+**New in 1.8.0 — Save to TG Cloud Drive.** Right-click the download icon on a video post and choose **Save to TG Cloud Drive**. XDown sends the MP4 at your preferred quality and its cover to your configured [TG Cloud Drive extension](https://github.com/wangsen2020/tg-cloud-storage). The drive handles storage in your Telegram channel. A queue confirmation means the drive accepted the task. If the connection drops, check the drive before retrying.
+
+Local downloads are free and work without a TG Cloud Drive account.
 
 ### → [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/x-twitter-video-downloade/honcfokhpcchcffjhaahkcjiifkidolm)
 
@@ -198,7 +200,8 @@ posts download every picture, numbered `_1`…`_4`.
 
 ## Privacy
 
-- No analytics. Download requests go only to X / Twitter’s own domains and the
+- Choosing TG Cloud Drive shares the video URL, cover URL, filename, post URL, quality and a stable task identifier with the companion extension.
+- No analytics. Local download requests go only to X / Twitter’s own domains and the
   public Twitter syndication CDN to resolve a video.
 - First install opens the product website welcome page; uninstall opens a feedback
   page with only version, browser language, install date (when known), and fixed
@@ -226,7 +229,7 @@ src/
   lib/i18n.js       chrome.i18n helpers for popup and options
   popup/            toolbar popup
   options/          history + settings page
-_locales/          9 languages; every locale has the same keys as en
+_locales/          12 locale catalogs; every locale has the same keys as en
 icons/             generated PNGs (see tools/genicons.mjs)
 tools/poster/      localized store/README poster renderer (see its README)
 tools/store-listing/ store descriptions + default screenshots per language

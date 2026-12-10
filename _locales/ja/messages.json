@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "X（Twitter）動画ダウンローダー - 動画・GIF・画像を保存",
+    "message": "無料の X（Twitter）動画ダウンローダー – 動画・GIF・画像を保存",
     "description": "Extension name shown in the browser and the Chrome Web Store"
   },
   "extDesc": {
-    "message": "X（Twitter）の動画・GIF・画像をワンクリックで保存。プロフィールの動画も一括保存。画質選択、保存フォルダ指定、履歴に対応。無料・追跡なし。",
+    "message": "無料で X の動画・GIF・画像を保存。MP4 の画質選択、プロフィールの一括ダウンロード、TG クラウドドライブへの動画保存に対応。",
     "description": "Short extension summary (Chrome Web Store search-result text, max 132 chars)"
   },
   "popupTitle": {
@@ -735,8 +735,29 @@
   "optionsTabUploads": {
     "message": "Google Drive"
   },
+  "menuSaveTg": {
+    "message": "TG クラウドドライブに保存"
+  },
+  "menuInstallTg": {
+    "message": "TG クラウドドライブをインストール"
+  },
+  "tgInstallHint": {
+    "message": "TG クラウドドライブに接続できません。クリックするとインストール手順を表示します。"
+  },
+  "tgDisconnected": {
+    "message": "TG クラウドドライブが応答しません。拡張機能が有効か確認し、再試行の前にタスクを確認してください。クリックしてインストール手順を表示します。"
+  },
+  "tgSaved": {
+    "message": "TG クラウドドライブに保存しました。"
+  },
+  "tgAccepted": {
+    "message": "TG クラウドドライブがアップロードを受け付けました。"
+  },
+  "tgConfigure": {
+    "message": "TG クラウドドライブの設定を完了してから再試行してください。"
+  },
   "menuUploadDrive": {
-    "message": "↗ Google Drive にアップロード"
+    "message": "Google Drive にアップロード"
   },
   "toastDriveQueued": {
     "message": "Google Drive キューに $COUNT$ 件追加しました",

@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "تحميل فيديو من إكس (تويتر) - حفظ الفيديو و GIF والصور",
+    "message": "تنزيل مجاني لفيديوهات إكس (تويتر) وصور GIF والصور",
     "description": "Extension name shown in the browser and the Chrome Web Store"
   },
   "extDesc": {
-    "message": "نزّل مقاطع الفيديو وصور GIF والصور من إكس (تويتر) بنقرة واحدة، أو كل وسائط حساب دفعة واحدة. اختر الجودة والمجلد، مع سجل كامل.",
+    "message": "نزّل مجانًا فيديوهات إكس وصور GIF والصور الأصلية. اختر جودة MP4 أو نزّل وسائط حساب دفعة واحدة أو احفظ الفيديو في TG Cloud Drive.",
     "description": "Short extension summary (Chrome Web Store search-result text, max 132 chars)"
   },
   "popupTitle": {
@@ -735,8 +735,29 @@
   "optionsTabUploads": {
     "message": "Google Drive"
   },
+  "menuSaveTg": {
+    "message": "حفظ في TG Cloud Drive"
+  },
+  "menuInstallTg": {
+    "message": "تثبيت TG Cloud Drive"
+  },
+  "tgInstallHint": {
+    "message": "يتعذر الاتصال بـ TG Cloud Drive. افتح صفحة المشروع للاطلاع على تعليمات التثبيت."
+  },
+  "tgDisconnected": {
+    "message": "توقف TG Cloud Drive عن الاستجابة. تحقق من تفعيل الإضافة وراجع المهام قبل إعادة المحاولة. افتح دليل التثبيت."
+  },
+  "tgSaved": {
+    "message": "تم الحفظ في TG Cloud Drive."
+  },
+  "tgAccepted": {
+    "message": "قبل TG Cloud Drive مهمة الرفع."
+  },
+  "tgConfigure": {
+    "message": "أكمل إعداد TG Cloud Drive ثم حاول مجددا."
+  },
   "menuUploadDrive": {
-    "message": "↗ الرفع إلى Google Drive"
+    "message": "الرفع إلى Google Drive"
   },
   "toastDriveQueued": {
     "message": "تمت إضافة $COUNT$ ملف(ات) إلى قائمة الرفع في Google Drive",

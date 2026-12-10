@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "X(트위터) 동영상 다운로더 - 영상/GIF/사진 저장",
+    "message": "무료 X(트위터) 동영상 다운로더 – 동영상, GIF 및 사진 저장",
     "description": "Extension name shown in the browser and the Chrome Web Store"
   },
   "extDesc": {
-    "message": "X(트위터)의 동영상, GIF, 사진을 한 번에 저장하고, 프로필의 동영상도 일괄 저장하세요. 화질 선택, 저장 폴더 지정, 다운로드 기록까지. 무료, 추적 없음.",
+    "message": "무료로 X 동영상, GIF와 원본 사진을 저장하세요. MP4 화질 선택, 프로필 일괄 다운로드, TG 클라우드 드라이브에 동영상 저장을 지원합니다.",
     "description": "Short extension summary (Chrome Web Store search-result text, max 132 chars)"
   },
   "popupTitle": {
@@ -735,8 +735,29 @@
   "optionsTabUploads": {
     "message": "Google Drive"
   },
+  "menuSaveTg": {
+    "message": "TG 클라우드 드라이브에 저장"
+  },
+  "menuInstallTg": {
+    "message": "TG 클라우드 드라이브 설치"
+  },
+  "tgInstallHint": {
+    "message": "TG 클라우드 드라이브에 연결할 수 없습니다. 프로젝트에서 설치 방법을 확인하세요."
+  },
+  "tgDisconnected": {
+    "message": "TG 클라우드 드라이브가 응답하지 않습니다. 확장 프로그램 사용 여부와 작업 목록을 확인한 뒤 다시 시도하세요. 클릭하면 설치 안내가 열립니다."
+  },
+  "tgSaved": {
+    "message": "TG 클라우드 드라이브에 저장했습니다."
+  },
+  "tgAccepted": {
+    "message": "TG 클라우드 드라이브가 업로드 작업을 접수했습니다."
+  },
+  "tgConfigure": {
+    "message": "TG 클라우드 드라이브 설정을 완료한 뒤 다시 시도하세요."
+  },
   "menuUploadDrive": {
-    "message": "↗ Google Drive에 업로드"
+    "message": "Google Drive에 업로드"
   },
   "toastDriveQueued": {
     "message": "Google Drive 대기열에 $COUNT$개 추가됨",

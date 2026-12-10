@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "X（推特）影片下載器 - 一鍵儲存影片/GIF動圖/圖片",
+    "message": "XDown — 免費 X/Twitter 影片下載器 · 儲存高畫質影片、GIF 與圖片",
     "description": "Extension name shown in the browser and the Chrome Web Store"
   },
   "extDesc": {
-    "message": "一鍵下載 X（推特）影片、GIF 動圖和原圖，也能一次存下整個主頁的影片。可選畫質與儲存目錄，自帶完整下載紀錄。免費，不追蹤。",
+    "message": "免費下載 X（推特）影片、GIF 和原圖。選擇 MP4 畫質、批次下載個人檔案中的媒體，或將影片儲存至 TG 雲端硬碟。",
     "description": "Short extension summary (Chrome Web Store search-result text, max 132 chars)"
   },
   "popupTitle": {
@@ -735,8 +735,29 @@
   "optionsTabUploads": {
     "message": "Google Drive"
   },
+  "menuSaveTg": {
+    "message": "儲存到 TG 雲端硬碟"
+  },
+  "menuInstallTg": {
+    "message": "安裝 TG 雲端硬碟"
+  },
+  "tgInstallHint": {
+    "message": "無法連線至 TG 雲端硬碟。點選查看專案下載與安裝說明。"
+  },
+  "tgDisconnected": {
+    "message": "TG 雲端硬碟已失去回應。請確認擴充功能已啟用，重試前先查看雲端硬碟工作。點選查看安裝說明。"
+  },
+  "tgSaved": {
+    "message": "已儲存到 TG 雲端硬碟。"
+  },
+  "tgAccepted": {
+    "message": "TG 雲端硬碟已受理上傳工作。"
+  },
+  "tgConfigure": {
+    "message": "請先完成 TG 雲端硬碟設定，再試一次。"
+  },
   "menuUploadDrive": {
-    "message": "↗ 上傳到 Google Drive"
+    "message": "上傳到 Google Drive"
   },
   "toastDriveQueued": {
     "message": "已加入 Google Drive 上傳佇列（$COUNT$ 個檔案）",

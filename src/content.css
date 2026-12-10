@@ -177,6 +177,22 @@ body > #xvd-menu .xvd-menu__label {
   white-space: nowrap;
 }
 
+body > #xvd-menu .xvd-menu__cloud {
+  gap: 0;
+}
+
+body > #xvd-menu .xvd-menu__cloud > svg {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* 4K / HD tag, same blue as the button's hover state. */
 body > #xvd-menu .xvd-menu__badge {
   flex: 0 0 auto;
