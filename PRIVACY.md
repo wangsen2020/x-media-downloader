@@ -1,10 +1,10 @@
 # Privacy Policy — X Media Downloader
 
-**Last updated: 5 October 2026**
+**Last updated: 11 December 2026**
 
 ## Short version
 
-X Media Downloader collects nothing, transmits nothing, and has no servers.
+X Media Downloader has no backend. Local downloads and optional cloud saves use the destinations described below.
 Settings and download history stay in your own browser profile on your own
 computer. Product website navigation is described below.
 
@@ -33,7 +33,7 @@ install date. Removing the extension deletes its local storage.
 
 ## What the extension does not do
 
-- It does **not** collect, transmit, sell, or share any user data.
+- It does **not** sell user data.
 - It does **not** contain analytics, telemetry, tracking pixels, or crash
   reporting.
 - It does **not** have a backend server, and it sends nothing to the author.
@@ -44,8 +44,7 @@ install date. Removing the extension deletes its local storage.
 
 ## Network requests
 
-The extension makes network requests to exactly two places, and only when you
-ask it to download something:
+Local video and image downloads use the following endpoints:
 
 - **`video.twimg.com` / `pbs.twimg.com`** — X's own media servers, to fetch
   the video or image file you asked to save. This is performed by Chrome's
@@ -57,6 +56,12 @@ ask it to download something:
 
 The extension itself has no backend and sends no settings, download history,
 or user identifiers to the author.
+
+## Optional cloud saves
+
+Opening the video menu checks whether the TG Cloud Drive companion extension is available. Choosing **Save to TG Cloud Drive** sends that extension the selected MP4 URL, cover URL, filename, post URL, quality and a stable request ID. The companion handles the transfer to the Telegram destination you configured there. XDown does not receive your Telegram bot token. The installation help links to the companion project.
+
+Choosing **Upload to Google Drive** uses your authorized Google Drive connection to upload the selected media.
 
 ## Product website pages
 

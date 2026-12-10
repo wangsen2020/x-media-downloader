@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "Descargar Videos de X (Twitter) – Video, GIF y Fotos",
+    "message": "Gratis: descarga videos, GIF y fotos de X (Twitter)",
     "description": "Extension name shown in the browser and the Chrome Web Store"
   },
   "extDesc": {
-    "message": "Descarga videos, GIFs y fotos de X (Twitter) con un clic, o un perfil completo. Elige calidad y carpeta, con historial. Sin rastreo.",
+    "message": "Descarga gratis videos, GIF y fotos de X. Elige la calidad MP4, descarga un perfil por lotes o guarda un video en TG Cloud Drive.",
     "description": "Short extension summary (Chrome Web Store search-result text, max 132 chars)"
   },
   "popupTitle": {
@@ -735,8 +735,29 @@
   "optionsTabUploads": {
     "message": "Google Drive"
   },
+  "menuSaveTg": {
+    "message": "Guardar en TG Cloud Drive"
+  },
+  "menuInstallTg": {
+    "message": "Instalar TG Cloud Drive"
+  },
+  "tgInstallHint": {
+    "message": "TG Cloud Drive no está disponible. Abre el proyecto para ver cómo instalarlo."
+  },
+  "tgDisconnected": {
+    "message": "TG Cloud Drive dejó de responder. Comprueba si está habilitado y revisa las tareas antes de reintentar. Abre la guía de instalación."
+  },
+  "tgSaved": {
+    "message": "Guardado en TG Cloud Drive."
+  },
+  "tgAccepted": {
+    "message": "TG Cloud Drive aceptó la tarea de subida."
+  },
+  "tgConfigure": {
+    "message": "Completa la configuración de TG Cloud Drive y vuelve a intentarlo."
+  },
   "menuUploadDrive": {
-    "message": "↗ Subir a Google Drive"
+    "message": "Subir a Google Drive"
   },
   "toastDriveQueued": {
     "message": "$COUNT$ archivo(s) añadido(s) a la cola de Google Drive",
