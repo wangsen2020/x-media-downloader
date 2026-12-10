@@ -687,7 +687,7 @@
         return;
       }
       const reply = await chrome.runtime.sendMessage({
-        type: 'xvd:tg-save', tweetId: info.tweetId, screenName: info.screenName,
+        type: 'xvd:tg-save', targetId: ping.targetId, tweetId: info.tweetId, screenName: info.screenName,
         tweetUrl: `${origin}/${info.screenName}/status/${info.tweetId}`,
         quality: settings.defaultQuality, record: mediaByTweet.get(info.tweetId),
         poster: info.article?.querySelector('video[poster]')?.poster || '',

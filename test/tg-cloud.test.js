@@ -6,13 +6,18 @@ test('TG bridge selects the requested MP4, preserves its identity on retry and r
   let receive;
   let result = { ok: true, version: '0.4.0', configured: true };
   const sent = [];
+  const storeId = 'lpailacknobaagjepiggaiknpijlfblj';
+  const localId = 'acmhmlgenhbhnfojlfonnhjiaknnlefb';
+  let storeOnline = true;
+  const targets = [];
   const session = {};
   globalThis.chrome = {
     runtime: {
       onMessage: { addListener(fn) { receive = fn; } },
       onInstalled: { addListener() {} },
       async sendMessage(id, message) {
-        assert.equal(id, 'acmhmlgenhbhnfojlfonnhjiaknnlefb');
+        targets.push(id);
+        if (id === storeId && !storeOnline) throw new Error('Receiving end does not exist');
         sent.push(message);
         if (result instanceof Error) throw result;
         return result;
@@ -29,13 +34,15 @@ test('TG bridge selects the requested MP4, preserves its identity on retry and r
   };
   await import('../src/background.js');
   const send = (msg) => new Promise((resolve) => receive(msg, {}, resolve));
-  assert.deepEqual(await send({ type: 'xvd:tg-ping' }), result);
+  const store = await send({ type: 'xvd:tg-ping' });
+  assert.deepEqual(store, { ...result, targetId: storeId });
+  assert.deepEqual(targets.splice(0), [storeId]);
   assert.deepEqual(sent.pop(), { type: 'tgcloud:ping' });
   const variants = [1080, 720].map((height) => ({
     height, url: `https://video.twimg.com/amplify_video/42/vid/${height}.mp4?tag=1`,
   }));
   const req = {
-    type: 'xvd:tg-save', quality: '720', tweetId: '123', screenName: 'NASA',
+    type: 'xvd:tg-save', targetId: store.targetId, quality: '720', tweetId: '123', screenName: 'NASA',
     record: { tweetId: '123', variants, poster: 'https://pbs.twimg.com/media/test.jpg' },
   };
   result = { ok: true, taskId: 'a', status: 'queued' };
@@ -54,4 +61,14 @@ test('TG bridge selects the requested MP4, preserves its identity on retry and r
   assert.notEqual(sent.pop().requestId, first.requestId);
   result = new Error('Receiving end does not exist');
   assert.deepEqual(await send(req), { ok: false, unavailable: true });
+  assert.deepEqual(targets.splice(0), [storeId, storeId, storeId, storeId]);
+  storeOnline = false;
+  result = { ok: true, version: '0.5.1', configured: true };
+  const local = await send({ type: 'xvd:tg-ping' });
+  assert.equal(local.targetId, localId);
+  result = { ok: true, status: 'queued', taskId: 'b' };
+  assert.deepEqual(await send({ ...req, targetId: local.targetId }), result);
+  assert.deepEqual(targets.splice(0), [storeId, localId, localId]);
+  assert.equal((await send({ ...req, targetId: 'unknown' })).ok, false);
+  assert.deepEqual(targets, []);
 });

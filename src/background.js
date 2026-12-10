@@ -203,13 +203,14 @@ async function resolveVideoFile(req) {
   return { settings, record, chosen, label, screenName, tweetUrl, filename };
 }
 
-const TG_CLOUD_ID = 'acmhmlgenhbhnfojlfonnhjiaknnlefb';
+const TG_STORE_ID = 'lpailacknobaagjepiggaiknpijlfblj';
+const TG_LOCAL_ID = 'acmhmlgenhbhnfojlfonnhjiaknnlefb';
 
-async function sendToTgCloud(message) {
+async function sendToTgCloud(targetId, message) {
   let timer;
   try {
     return await Promise.race([
-      chrome.runtime.sendMessage(TG_CLOUD_ID, message),
+      chrome.runtime.sendMessage(targetId, message),
       new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error('timeout')), 5000);
       }),
@@ -221,14 +222,25 @@ async function sendToTgCloud(message) {
   }
 }
 
+async function findTgCloud() {
+  for (const targetId of [TG_STORE_ID, TG_LOCAL_ID]) {
+    const reply = await sendToTgCloud(targetId, { type: 'tgcloud:ping' });
+    if (reply?.ok === true && reply.version) return { ...reply, targetId };
+  }
+  return { ok: false, unavailable: true };
+}
+
 async function saveToTgCloud(req) {
+  if (req.targetId !== TG_STORE_ID && req.targetId !== TG_LOCAL_ID) {
+    return { ok: false, unavailable: true };
+  }
   const { record, chosen, label, tweetUrl, filename } = await resolveVideoFile(req);
   const url = new URL(chosen.url);
   if (url.origin !== 'https://video.twimg.com' || !/\.mp4$/i.test(url.pathname)) {
     throw new Error(t('toastErrNoMp4'));
   }
   const mediaId = mediaKeyFromUrl(chosen.url) || url.pathname;
-  return sendToTgCloud({
+  return sendToTgCloud(req.targetId, {
     type: 'tgcloud:save-video', url: chosen.url, poster: record.poster || req.poster || '',
     filename: filename.split('/').pop(), tweetUrl, quality: label,
     requestId: `xdown:${req.tweetId}:${mediaId}:${label}`,
@@ -425,7 +437,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || !msg.type) return;
 
   if (msg.type === 'xvd:tg-ping' || msg.type === 'xvd:tg-save') {
-    const run = msg.type === 'xvd:tg-ping' ? sendToTgCloud({ type: 'tgcloud:ping' }) : saveToTgCloud(msg);
+    const run = msg.type === 'xvd:tg-ping' ? findTgCloud() : saveToTgCloud(msg);
     run.then(sendResponse).catch((error) => sendResponse({ ok: false, error: error.message }));
     return true;
   }
