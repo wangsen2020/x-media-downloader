@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS = {
   schemaVersion: 1,
   askWhereToSave: false,            // chrome.downloads saveAs dialog
   showTimelineButton: true,         // inject a button on each video in the feed
+  photoZoom: true,                  // only inside X's public post photo viewer
   clickDownloadsImmediately: true,  // false -> timeline button opens a quality menu
   maxHistory: 3000,
   gdriveFolder: 'X Media Downloader',

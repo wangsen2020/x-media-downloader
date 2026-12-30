@@ -1,4 +1,10 @@
 {
+  "firstPhotoMenu": {
+    "message": "افتح هذه القائمة للعثور على زر التنزيل"
+  },
+  "firstPhotoHint": {
+    "message": "اضغط هنا لتنزيل هذه الصورة"
+  },
   "extName": {
     "message": "تنزيل مجاني لفيديوهات إكس (تويتر) وصور GIF والصور",
     "description": "Extension name shown in the browser and the Chrome Web Store"
@@ -291,6 +297,38 @@
     "message": "يفتح مربع «حفظ باسم» في Chrome لكل تنزيل لاختيار أي مجلد. يتجاوز المجلد الفرعي أعلاه.",
     "description": "Settings: save-as checkbox help text"
   },
+  "optionsPhotoZoom": {
+    "message": "تكبير الصور في عارض X",
+    "description": "Photo viewer: Zoom photos in the X viewer"
+  },
+  "optionsPhotoZoomHint": {
+    "message": "إذا كانت إضافة XZoom مثبّتة، فهي تتحكم في التكبير.",
+    "description": "Photo viewer: When XZoom is installed, it controls zoom."
+  },
+  "zoomViewer": {
+    "message": "مرّر للتكبير واسحب للتحريك",
+    "description": "Photo viewer: Scroll to zoom and drag to pan"
+  },
+  "zoomOut": {
+    "message": "تصغير",
+    "description": "Photo viewer: Zoom out"
+  },
+  "zoomIn": {
+    "message": "تكبير",
+    "description": "Photo viewer: Zoom in"
+  },
+  "zoomFit": {
+    "message": "ملاءمة النافذة",
+    "description": "Photo viewer: Fit to window"
+  },
+  "zoomActual": {
+    "message": "الحجم الفعلي",
+    "description": "Photo viewer: Actual size"
+  },
+  "zoomRetry": {
+    "message": "إعادة تحميل الصورة الأصلية",
+    "description": "Photo viewer: Retry original image"
+  },
   "optionsShowButton": {
     "message": "إظهار زر تنزيل أسفل الفيديوهات في الخط الزمني",
     "description": "Settings: timeline button checkbox"
@@ -444,6 +482,28 @@
   "toastDownloadAgain": {
     "message": "إعادة التنزيل",
     "description": "Toast retry button tooltip and aria-label"
+  },
+  "retryFailed": {
+    "message": "إعادة محاولة التنزيلات الفاشلة فقط",
+    "description": "Retry only failed items"
+  },
+  "downloadUnknown": {
+    "message": "تحقق من التنزيلات في المتصفح",
+    "description": "Download status unavailable"
+  },
+  "downloadPartial": {
+    "message": "تم حفظ $DONE$ من $TOTAL$",
+    "description": "Number of saved files in a group",
+    "placeholders": {
+      "done": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
   },
   "toastPreparing": {
     "message": "جارٍ تحضير التنزيل…",

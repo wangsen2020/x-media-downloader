@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.10.0
+
+- Keep the download button visible on scrolling photo galleries, preserve the original photo numbers beyond four images, and recover missing thumbnails from X's own page data.
+- Zoom public post photos with the wheel, drag to pan, and switch between window fit and actual pixels. The original image can be retried if it is unavailable.
+- Let the standalone XZoom extension own zoom controls and gestures when both extensions are active. XDown keeps the current-photo download action.
+- Add a photo zoom setting and wrap long filename previews on narrow screens.
+
+## 1.9.0
+
+- Save individual accessible X Chat attachments locally, including photos, GIFs and video files. Chat saves stay out of the extension's history and cloud menus.
+- Show download progress and previously saved media on the icon. Retry failed files in a gallery without downloading successful files again.
+- Save only the visible photo from the expanded viewer. Share the photo controls with XTrans.
+- Move the download icon to the upper-right corner of the photo on individual photo posts.
+- Guide signed-in users to the real download icon on a sample X photo on first install.
+
 ## 1.8.1
 
 - Use the TG Cloud Drive item registered under its release publisher when saving X videos.

@@ -102,6 +102,7 @@ const settingEls = {
   subfolder: $('subfolder'),
   askWhereToSave: $('askWhereToSave'),
   showTimelineButton: $('showTimelineButton'),
+  photoZoom: $('photoZoom'),
   clickDownloadsImmediately: $('clickDownloadsImmediately'),
   maxHistory: $('maxHistory'),
   gdriveFolder: $('gdriveFolder'),
@@ -143,6 +144,7 @@ async function loadSettings() {
   settingEls.subfolder.value = s.subfolder;
   settingEls.askWhereToSave.checked = s.askWhereToSave;
   settingEls.showTimelineButton.checked = s.showTimelineButton;
+  settingEls.photoZoom.checked = s.photoZoom !== false;
   settingEls.clickDownloadsImmediately.checked = s.clickDownloadsImmediately;
   settingEls.maxHistory.value = s.maxHistory;
   settingEls.gdriveFolder.value = s.gdriveFolder || DEFAULT_SETTINGS.gdriveFolder;
@@ -157,6 +159,7 @@ function currentSettingsFromForm() {
     subfolder: settingEls.subfolder.value.trim(),
     askWhereToSave: settingEls.askWhereToSave.checked,
     showTimelineButton: settingEls.showTimelineButton.checked,
+    photoZoom: settingEls.photoZoom.checked,
     clickDownloadsImmediately: settingEls.clickDownloadsImmediately.checked,
     maxHistory: Math.min(5000, Math.max(10, Number(settingEls.maxHistory.value) || DEFAULT_SETTINGS.maxHistory)),
     gdriveFolder: settingEls.gdriveFolder.value.trim() || DEFAULT_SETTINGS.gdriveFolder,

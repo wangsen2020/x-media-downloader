@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { createDownloads, postItems } from '../src/lib/download-actions.js';
 import { mediaKind } from '../src/lib/media.js';
 
 const source = readFileSync(new URL('../src/content.js', import.meta.url), 'utf8');
@@ -23,7 +24,7 @@ test('article scan keeps deduplicated photos when a video mounts later', () => {
     querySelector: () => hasVideo ? {} : null,
     querySelectorAll: () => [{ src: url, closest: () => null }, { currentSrc: url, closest: () => null }, { src: 'https://pbs.twimg.com/profile_images/avatar.jpg', closest: () => null }],
   };
-  const ctx = vm.createContext({ mediaKind, MEDIA_URL_RE: /pbs\.twimg\.com\/(media|card_img)\// });
+  const ctx = vm.createContext({ mediaKind, statusInfoFromArticle: () => null, MEDIA_URL_RE: /pbs\.twimg\.com\/(media|card_img)\// });
   vm.runInContext(functionSource('function articleMedia', '  function tweetText'), ctx);
   assert.equal(ctx.articleMedia(article).kind, 'image');
   hasVideo = true;
@@ -43,16 +44,21 @@ function downloadHarness(fresh, responses) {
     mediaByTweet: new Map([['123', { variants: [{ url: 'video' }] }]]),
     t: (key, ...subs) => [key, ...subs].join(':'), uiLang: () => 'en',
     toast: (...args) => toasts.push(args),
-    chrome: { runtime: { sendMessage: (msg, callback) => {
-      requests.push(msg);
-      callback(responses[msg.kind] || { ok: true, filename: msg.kind });
-    } } },
+    chatPage: () => false, postItems,
   });
-  vm.runInContext(functionSource('async function requestDownload', "  // X's action bar"), ctx);
+  ctx.downloads = createDownloads({
+    send: async msg => {
+      requests.push(msg);
+      ctx.downloads.finish({ clientId: msg.clientId, state: 'complete' });
+      return responses[msg.kind] || { ok: true, filename: msg.kind };
+    },
+    refresh() {}, review() {}, toast: ctx.toast, t: ctx.t,
+  });
+  vm.runInContext(functionSource('function publicItems', '  function showDriveAuthModal'), ctx);
   return { ctx, requests, toasts };
 }
 
-test('late mixed snapshot downloads video at default quality and original photos with one result toast', async () => {
+test('late mixed snapshot downloads video at default quality and original photos with per-file completion', async () => {
   const h = downloadHarness({ kind: 'mixed', hasVideo: true, images: ['photo'] }, {});
   await h.ctx.requestDownload({ article: {}, kind: 'image', tweetId: '123', screenName: 'user' });
   assert.deepEqual(h.requests.map((r) => r.kind), ['video', 'image']);
@@ -60,15 +66,15 @@ test('late mixed snapshot downloads video at default quality and original photos
   assert.equal(h.requests[0].force, false);
   assert.equal(h.requests[1].size, 'orig');
   assert.deepEqual(Array.from(h.requests[1].images), ['photo']);
-  assert.equal(h.toasts.length, 2); // preparing, then one combined result
-  assert.match(h.toasts[1][0], /video.*image/);
+  assert.equal(h.toasts.length, 0);
+  assert.equal(h.ctx.downloads.aggregate(['tweet:123', 'photo']), 'complete');
 });
 
 test('mixed duplicate retry only repeats skipped video and explicit menu targets stay separate', async () => {
   const h = downloadHarness({ kind: 'mixed', images: ['photo'] }, { video: { duplicate: true, at: 0 } });
   const info = { article: {}, tweetId: '123', screenName: 'user' };
   await h.ctx.requestDownload(info);
-  h.toasts[1][2]();
+  await h.toasts[0][2]();
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(h.requests.map((r) => r.kind), ['video', 'image', 'video']);
   assert.equal(h.requests[2].force, true);
@@ -77,12 +83,12 @@ test('mixed duplicate retry only repeats skipped video and explicit menu targets
 });
 
 for (const kind of ['video', 'image']) {
-  test(`${kind}-only keeps one request and the original result toast`, async () => {
+  test(`${kind}-only keeps one request and the completion indicator`, async () => {
     const h = downloadHarness({ kind, images: kind === 'image' ? ['photo'] : [] }, {});
     await h.ctx.requestDownload({ article: {}, tweetId: '123', screenName: 'user' });
     assert.equal(h.requests.length, 1);
     assert.equal(h.requests[0].kind, kind);
-    assert.equal(h.toasts[1][0], `toastDownloading::${kind}`);
+    assert.equal(h.ctx.downloads.state(kind === 'image' ? 'photo' : 'tweet:123'), 'complete');
   });
 }
 
@@ -146,7 +152,7 @@ test('article scan excludes posters under either video wrapper and retains mixed
       return {};
     } };
     const article = { querySelector: () => ({}), querySelectorAll: () => [poster, ...photos] };
-    const ctx = vm.createContext({ mediaKind, MEDIA_URL_RE: /pbs\.twimg\.com\/(media|card_img)\// });
+    const ctx = vm.createContext({ mediaKind, statusInfoFromArticle: () => null, MEDIA_URL_RE: /pbs\.twimg\.com\/(media|card_img)\// });
     vm.runInContext(functionSource('function articleMedia', '  function tweetText'), ctx);
     assert.equal(ctx.articleMedia(article).kind, 'video');
     assert.deepEqual(Array.from(ctx.articleMedia(article).images), []);

@@ -1,4 +1,10 @@
 {
+  "firstPhotoMenu": {
+    "message": "点这里展开菜单，找到下载按钮"
+  },
+  "firstPhotoHint": {
+    "message": "点这里，下载这张图片"
+  },
   "extName": {
     "message": "XDown — 免费 X/Twitter 视频下载器 · 一键保存高清视频、GIF 与图片",
     "description": "Extension name shown in the browser and the Chrome Web Store"
@@ -291,6 +297,38 @@
     "message": "每次下载弹出 Chrome 的“另存为”对话框，可选择任意文件夹。将覆盖上方的子文件夹。",
     "description": "Settings: save-as checkbox help text"
   },
+  "optionsPhotoZoom": {
+    "message": "在 X 大图中启用缩放",
+    "description": "Photo viewer: Zoom photos in the X viewer"
+  },
+  "optionsPhotoZoomHint": {
+    "message": "同时安装 XZoom 时，由 XZoom 控制缩放。",
+    "description": "Photo viewer: When XZoom is installed, it controls zoom."
+  },
+  "zoomViewer": {
+    "message": "滚轮缩放，拖动查看",
+    "description": "Photo viewer: Scroll to zoom and drag to pan"
+  },
+  "zoomOut": {
+    "message": "缩小",
+    "description": "Photo viewer: Zoom out"
+  },
+  "zoomIn": {
+    "message": "放大",
+    "description": "Photo viewer: Zoom in"
+  },
+  "zoomFit": {
+    "message": "适应窗口",
+    "description": "Photo viewer: Fit to window"
+  },
+  "zoomActual": {
+    "message": "原始尺寸",
+    "description": "Photo viewer: Actual size"
+  },
+  "zoomRetry": {
+    "message": "重新加载原图",
+    "description": "Photo viewer: Retry original image"
+  },
   "optionsShowButton": {
     "message": "在时间线视频下方显示下载按钮",
     "description": "Settings: timeline button checkbox"
@@ -444,6 +482,28 @@
   "toastDownloadAgain": {
     "message": "重新下载",
     "description": "Toast retry button tooltip and aria-label"
+  },
+  "retryFailed": {
+    "message": "仅重试失败项",
+    "description": "Retry only failed items"
+  },
+  "downloadUnknown": {
+    "message": "请在浏览器下载记录中确认结果",
+    "description": "Download status unavailable"
+  },
+  "downloadPartial": {
+    "message": "已保存 $DONE$ / $TOTAL$ 项",
+    "description": "Number of saved files in a group",
+    "placeholders": {
+      "done": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
   },
   "toastPreparing": {
     "message": "正在准备下载…",

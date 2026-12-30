@@ -4,6 +4,8 @@
 
 # X Media Downloader
 
+**XDown 1.10.0** · [Download the ZIP](https://github.com/wangsen2020/x-media-downloader/releases/download/1.10.0/x-media-downloader-1.10.0.zip) · [Release notes](CHANGELOG.md)
+
 A rewritten, open‑source Chrome/Edge extension (Manifest V3) for downloading
 videos, GIFs **and images** from **X / Twitter**.
 
@@ -20,12 +22,12 @@ get wrong:
 
 | Problem in the old extension | What this one does |
 | --- | --- |
-| **No download history** | Every download is recorded on the options page — thumbnail, account, quality, size, date, state — with search, re‑download, “show file”, export/import JSON. |
+| **No download history** | Post downloads are recorded on the options page — thumbnail, account, quality, size, date, state — with search, re‑download, “show file”, export/import JSON. |
 | **No control over where files go** | A configurable **subfolder** inside your Downloads folder, plus an optional **“Ask where to save every time”** mode that opens Chrome’s Save‑As dialog so you can pick any location. |
 | **Always downloads the wrong quality** | A **default quality** setting (Highest / 1080p / 720p / 480p / 360p / Lowest, “closest below” your target) and a per‑download quality picker in the popup and the timeline button. |
 | **Saves the same file twice** | Already‑downloaded media is recognised (by the media itself, not the post, so reposts count too). One click shows “Already downloaded” instead of a `(1)` copy; a second icon downloads it anyway. |
 | **Everything in one heap** | Files go into one folder per account by default: `Downloads/X Media Downloader/<user>/`. |
-| **Manual cloud backup** | Right-click any download button → **Upload to Google Drive** to stream videos, GIFs, and photos directly to `X Media Downloader/@user` using least-privilege `drive.file` access, 4 MB resumable chunks, and 3-layer deduplication (`mediaKey` + `name` + `sha256Checksum`). |
+| **Manual cloud backup** | Right-click a post's download button → **Upload to Google Drive** to stream videos, GIFs, and photos directly to `X Media Downloader/@user` using least-privilege `drive.file` access, 4 MB resumable chunks, and 3-layer deduplication (`mediaKey` + `name` + `sha256Checksum`). |
 | **Website Card videos** | Extracts 1080p/720p MP4 variants embedded inside X Website Cards (`unified_card`) as well as standard tweets, GIFs, and multi-photo posts. |
 
 **Save to TG Cloud Drive (1.8.1).** Right-click the download icon on a video post and choose **Save to TG Cloud Drive**. XDown sends the MP4 at your preferred quality and its cover to your configured [TG Cloud Drive extension](https://github.com/wangsen2020/tg-cloud-storage). The drive handles storage in your Telegram channel. A queue confirmation means the drive accepted the task. If the connection drops, check the drive before retrying.
@@ -61,6 +63,8 @@ gets a right‑to‑left popup and history page.
 
 One click, automatic updates. Works in Chrome, Edge and any other Chromium
 browser that can install from the Web Store.
+Store updates arrive after review. Existing installations keep their settings
+and history. Only a new install opens the example photo.
 
 ### From source (unpacked)
 
@@ -86,7 +90,7 @@ build step — you load the folder directly. Takes about a minute.
 4. **Load unpacked.** Click **Load unpacked** (**“加载未打包的扩展程序”**) and
    pick the repository folder — the one that directly contains `manifest.json`.
 
-5. **Done.** The product website welcome page opens automatically on first install.
+5. **Try a photo.** On first install, XDown opens a public NASA Webb post on X. If signed in, follow the arrow to the download icon in the upper-right corner of the photo. Press Esc or close the hint to skip.
    Open the puzzle‑piece menu in the toolbar and pin **X Media Downloader** so
    its icon is always visible.
 
@@ -113,6 +117,32 @@ X Media Downloader card.
   renditions, or image sizes (Original / Large / Medium).
 - **Posts with a video and photos:** one click saves both. The right‑click
   menu lists the video qualities plus an entry for the photos.
+- **Photo posts and expanded photos** — The upper-right arrow saves all available
+  photos in post order, including those outside the visible part of a carousel.
+  Open a photo first to save only that image. If a thumbnail is missing, XDown
+  checks the tile's background and the photo data X already sent for that post.
+  With XTrans installed, its translation control appears on the left on hover or focus.
+- **Photo zoom** — In X's native post photo viewer, use the wheel or + and −
+  to zoom up to 800%. Drag to inspect details. Double-click to switch between
+  fit and 1:1, or press 0 while the viewer controls have focus to reset.
+  XDown requests the original from X and keeps the preview usable if that fails.
+  Use the retry icon to request the original again. Turn off photo zoom in Settings
+  to use the native viewer. Zoom is separate from the download button and does
+  not run on chat attachments, videos, avatars or inline photos.
+- **Using XZoom as well** — The standalone [XZoom](https://github.com/wangsen2020/xzoom)
+  extension takes priority on the same page. With XZoom 1.0.2, only one zoom bar
+  and one current-photo download action appear. If XZoom releases the viewer,
+  XDown resumes zoom when its own setting is enabled.
+- **Download status** — A spinning icon means a download is pending. A check
+  marks saved media, including media shared again in another post. A half-filled
+  circle means some files were saved. If a file fails, click the retry icon
+  to repeat only the failed downloads.
+- **X Chat** — Use the arrow on an individual attachment or in the expanded
+  viewer. Save only media you have permission to keep. XDown uses the file X
+  already displays, including supported local blobs. It skips recognized
+  view-once and restricted attachments and does not reconstruct streams.
+  Chat saves use generic filenames, stay out of XDown history and have no cloud
+  actions. Browser download history and browser save preferences still apply.
 - **Already downloaded:** a second click shows *Already downloaded · date*
   with a retry icon, instead of saving a duplicate. Picking a quality from the
   right‑click menu always downloads. If you deleted the file, it downloads
@@ -203,7 +233,7 @@ posts download every picture, numbered `_1`…`_4`.
 - Choosing TG Cloud Drive shares the video URL, cover URL, filename, post URL, quality and a stable task identifier with the companion extension.
 - No analytics. Local download requests go only to X / Twitter’s own domains and the
   public Twitter syndication CDN to resolve a video.
-- First install opens the product website welcome page; uninstall opens a feedback
+- First install opens the sample post with a localized welcome page as fallback. Uninstall opens a feedback
   page with only version, browser language, install date (when known), and fixed
   attribution parameters. Feedback is voluntary and covered by the
   [website privacy policy](https://xdown.goodexts.com/privacy-policy).
@@ -267,3 +297,6 @@ X Media Downloader is part of [GoodExts](https://goodexts.com), a set of small, 
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+Photo zoom uses the unminified ES module from [Panzoom 4.6.2](https://github.com/timmywil/panzoom)
+under its [MIT license](src/lib/panzoom-LICENSE.txt).

@@ -7,6 +7,7 @@ test('download completion, duplicates, force, deleted files, and history re-down
   const items = new Map();
   let message;
   let changed;
+  let created;
   let nextId = 0;
   const tabMessages = [];
   let badge = null;
@@ -39,6 +40,7 @@ test('download completion, duplicates, force, deleted files, and history re-down
         return [{ ...item }];
       },
       onChanged: { addListener(fn) { changed = fn; } },
+      onCreated: { addListener(fn) { created = fn; } },
     },
     runtime: {
       onMessage: { addListener(fn) { message = fn; } },
@@ -133,4 +135,24 @@ test('download completion, duplicates, force, deleted files, and history re-down
   assert.equal(badge.text, '');
   await new Promise((resolve) => message({ type: 'xvd:open-batch', batchId: 'b 1' }, {}, resolve));
   assert.equal(createdUrl, 'chrome-extension://test/src/options/options.html#batch=b%201');
+
+  const before = structuredClone(local);
+  const saveChat = (url, ext = 'gif') => new Promise(resolve => message({
+    type: 'xvd:chat-save', clientId: 'chat:fixture', url, ext,
+  }, { tab: { id: 42 }, url: 'https://x.com/messages/test' }, resolve));
+  assert.equal((await saveChat('https://other.test/private.gif')).ok, false);
+  assert.equal((await saveChat('https://pbs.twimg.com/profile_images/test.gif')).ok, false);
+  assert.equal((await saveChat('blob:https://other.test/private')).ok, false);
+  const privateFile = await saveChat('https://pbs.twimg.com/media/Private.gif?token=secret');
+  assert.equal(privateFile.ok, true);
+  assert.match(items.get(privateFile.downloadId).filename, /^X-media-\d+\.gif$/);
+  await changed({ id: privateFile.downloadId, state: { current: 'complete' } });
+  const url = 'blob:https://x.com/private';
+  assert.equal((await saveChat(url, 'mp4')).useAnchor, true);
+  created({ url, id: 500 });
+  await changed({ id: 500, state: { current: 'interrupted' } });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(tabMessages.slice(-2).map(({ msg }) => msg.state), ['complete', 'interrupted']);
+  assert.deepEqual(local, before);
+  assert.doesNotMatch(JSON.stringify(session), /Private|secret|blob:/);
 });

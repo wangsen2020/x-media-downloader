@@ -16,7 +16,7 @@ and is readable only by this extension:
 1. **Your settings** — preferred video quality, destination subfolder,
    filename template, whether to show Chrome's "Save As" dialog, and whether
    to show the download button inside the page.
-2. **Your download history** — for each file you chose to download: the
+2. **Your download history** — for each file downloaded from a post: the
    account handle, the post URL, the media type and quality, the file size,
    the filename, and the time. This exists so the options page can show you
    what you have saved and let you re-download or reveal a file later.
@@ -24,12 +24,22 @@ and is readable only by this extension:
 3. **Install date** — the local calendar date of first install, used in the
    uninstall feedback page address. Updates do not fill in an unknown date.
 
-A short-lived cache of media URLs for the current browsing session is kept in
+A short-lived cache of post video URLs for the current browsing session is kept in
 `chrome.storage.session`, which Chrome clears when the browser closes.
 
 You can delete download history from the extension's options page ("Clear all")
 and clear the downloaded-media index separately. These actions preserve the
 install date. Removing the extension deletes its local storage.
+
+## X Chat attachments
+
+XDown checks visible attachment elements for a supported file and indicators
+that saving is restricted. When you choose to save, it uses the existing
+browser object URL or asks Chrome to download the displayed file from X.
+It does not collect chat text or add chat files, URLs, previews or participants
+to its own history, duplicate index, batch queue or cloud services. Completion
+tracking uses temporary tab, request and download IDs. Chrome can keep its own
+download records, including the source address and local file path.
 
 ## What the extension does not do
 
@@ -37,15 +47,22 @@ install date. Removing the extension deletes its local storage.
 - It does **not** contain analytics, telemetry, tracking pixels, or crash
   reporting.
 - It does **not** have a backend server, and it sends nothing to the author.
-- It does **not** read, store, or transmit your X credentials, cookies,
-  direct messages, or the contents of your timeline.
+- It does **not** collect X credentials, cookies or chat text.
 - It does **not** execute remote code. All JavaScript is contained in the
   published package.
 
 ## Network requests
 
+When photo zoom is enabled, opening a public post in X's photo viewer can
+request the original image directly from `pbs.twimg.com`. The request uses
+the public image identifier and format, without credentials or a referrer.
+It does not add a download history entry. The zoom layer skips chat attachments.
+XDown and XZoom use a page attribute and an event with no payload to avoid
+activating two zoom layers. No photo or account details are exchanged.
+
 Local video and image downloads use the following endpoints:
 
+- **`ton.twitter.com` / `ton.x.com`** — direct X Chat attachment files selected for local saving.
 - **`video.twimg.com` / `pbs.twimg.com`** — X's own media servers, to fetch
   the video or image file you asked to save. This is performed by Chrome's
   downloads API.
@@ -65,11 +82,13 @@ Choosing **Upload to Google Drive** uses your authorized Google Drive connection
 
 ## Product website pages
 
-On first install, the extension opens a welcome page on the product website.
+On first install, the extension opens a public NASA Webb photo post on X in a new tab.
+The hint checks for signed-in controls locally and never starts a download on its own.
+If those controls or the sample are unavailable, the product welcome page is the fallback.
 When uninstalled, Chrome opens a feedback page whose address contains only the
 extension version, browser language, and install date (when known), alongside
 fixed attribution parameters identifying the extension and navigation source.
-Neither address contains account handles, user IDs, or download history.
+Neither product website address contains account handles, user IDs, or download history.
 
 Opening these pages is browser navigation, not an extension backend request.
 Anything on the feedback page is submitted only if you choose to submit it.

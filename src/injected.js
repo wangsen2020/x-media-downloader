@@ -8,6 +8,10 @@
   window.__xvdInjected = true;
 
   const TAG = 'xvd';
+  function privateRequest(url) {
+    return /^\/(?:i\/chat|messages|chat)(?:\/|$)/i.test(window.location.pathname) ||
+      /\/(?:dm(?:s|_events)?|messages|chat|xchat)(?:[/?_.]|$)|\/graphql\/[^/]+\/\w*(?:Dm|Chat|DirectMessage|EncryptedConversation)/i.test(url);
+  }
   const API_HINT = /\/(graphql|2\/timeline|1\.1\/(statuses|guide|search)|i\/api)\//i;
 
   function post(records) {
@@ -201,6 +205,7 @@
   }
 
   function handleText(url, text, status) {
+    if (privateRequest(url)) return;
     const graphql = isMediaTimelineOperation(url);
     // 429 is decisive even when the body is empty or not JSON.
     if (graphql && status === 429) postRateLimit();
@@ -227,10 +232,11 @@
   // --- fetch ---------------------------------------------------------------
   const origFetch = window.fetch;
   window.fetch = function (...args) {
+    if (privateRequest(args[0]?.url || args[0])) return origFetch.apply(this, args);
     return origFetch.apply(this, args).then((res) => {
       try {
         const url = (res && res.url) || (typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url)) || '';
-        if (res && res.clone && (API_HINT.test(url) || url.indexOf('graphql') !== -1)) {
+        if (!privateRequest(url) && res && res.clone && (API_HINT.test(url) || url.indexOf('graphql') !== -1)) {
           const status = res.status;
           res
             .clone()
@@ -253,9 +259,11 @@
     return origOpen.apply(this, arguments);
   };
   XMLHttpRequest.prototype.send = function () {
+    if (privateRequest(this.__xvdUrl)) return origSend.apply(this, arguments);
     this.addEventListener('load', () => {
       try {
         const url = this.__xvdUrl || this.responseURL || '';
+        if (privateRequest(url)) return;
         const status = this.status;
         const type = this.responseType;
         if (type === '' || type === 'text') handleText(url, this.responseText, status);

@@ -1,4 +1,10 @@
 {
+  "firstPhotoMenu": {
+    "message": "このメニューを開くとダウンロードできます"
+  },
+  "firstPhotoHint": {
+    "message": "ここをクリックして画像を保存"
+  },
   "extName": {
     "message": "無料の X（Twitter）動画ダウンローダー – 動画・GIF・画像を保存",
     "description": "Extension name shown in the browser and the Chrome Web Store"
@@ -291,6 +297,38 @@
     "message": "ダウンロードごとにChromeの「名前を付けて保存」ダイアログが開き、任意のフォルダを選べます。上のサブフォルダより優先されます。",
     "description": "Settings: save-as checkbox help text"
   },
+  "optionsPhotoZoom": {
+    "message": "X の画像ビューアでズームを有効にする",
+    "description": "Photo viewer: Zoom photos in the X viewer"
+  },
+  "optionsPhotoZoomHint": {
+    "message": "XZoom がインストールされている場合は XZoom がズームを制御します。",
+    "description": "Photo viewer: When XZoom is installed, it controls zoom."
+  },
+  "zoomViewer": {
+    "message": "スクロールで拡大縮小、ドラッグで移動",
+    "description": "Photo viewer: Scroll to zoom and drag to pan"
+  },
+  "zoomOut": {
+    "message": "縮小",
+    "description": "Photo viewer: Zoom out"
+  },
+  "zoomIn": {
+    "message": "拡大",
+    "description": "Photo viewer: Zoom in"
+  },
+  "zoomFit": {
+    "message": "ウィンドウに合わせる",
+    "description": "Photo viewer: Fit to window"
+  },
+  "zoomActual": {
+    "message": "実際のサイズ",
+    "description": "Photo viewer: Actual size"
+  },
+  "zoomRetry": {
+    "message": "元画像を再読み込み",
+    "description": "Photo viewer: Retry original image"
+  },
   "optionsShowButton": {
     "message": "タイムラインの動画の下にダウンロードボタンを表示",
     "description": "Settings: timeline button checkbox"
@@ -444,6 +482,28 @@
   "toastDownloadAgain": {
     "message": "再ダウンロード",
     "description": "Toast retry button tooltip and aria-label"
+  },
+  "retryFailed": {
+    "message": "失敗した項目のみ再試行",
+    "description": "Retry only failed items"
+  },
+  "downloadUnknown": {
+    "message": "ブラウザーのダウンロード履歴で結果を確認してください",
+    "description": "Download status unavailable"
+  },
+  "downloadPartial": {
+    "message": "$TOTAL$ 件中 $DONE$ 件を保存",
+    "description": "Number of saved files in a group",
+    "placeholders": {
+      "done": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
   },
   "toastPreparing": {
     "message": "ダウンロードを準備しています…",
