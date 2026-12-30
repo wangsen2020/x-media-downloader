@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extName__",
-  "version": "1.8.1",
+  "version": "1.10.0",
   "description": "__MSG_extDesc__",
   "icons": {
     "16": "icons/icon16.png",
@@ -88,6 +88,11 @@
         "src/content-batch.js",
         "src/lib/batch.js",
         "src/lib/media.js",
+        "src/lib/download-actions.js",
+        "src/lib/media-overlays.js",
+        "src/lib/photo-zoom.js",
+        "src/lib/panzoom.js",
+        "src/content.css",
         "src/lib/i18n.js"
       ],
       "matches": [

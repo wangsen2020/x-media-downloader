@@ -24,6 +24,7 @@ import {
   setReviewStatus,
 } from './lib/store.js';
 import { isDriveAuthorized } from './lib/gdrive.js';
+import { chatFile } from './lib/media-overlays.js';
 import { t } from './lib/i18n.js';
 import { welcomeUrl, uninstallUrl, CHROME_STORE_REVIEW_URL, FEEDBACK_URL } from './lib/site.js';
 
@@ -135,7 +136,7 @@ function notifyDownloadDone(downloadId, state, error) {
       error: error || '',
       clientId: origin.clientId || '',
     });
-  }).then(() => {
+  }).catch(() => {}).then(() => {
     downloadOrigins.delete(downloadId);
     return chrome.storage.session.remove(key);
   }).catch(() => {});
@@ -162,6 +163,52 @@ async function attachDownload(entry, downloadId) {
   if (item && (item.state === 'complete' || item.state === 'interrupted')) {
     await updateDownload({ id: downloadId, state: { current: item.state } });
   }
+}
+
+// Private media bypasses the public media cache, history, review and upload paths.
+// The page owns blob: URLs. Match a single browser download to the initiating tab.
+const pendingBlobs = new Map();
+chrome.downloads.onCreated?.addListener((item) => {
+  const pending = pendingBlobs.get(item.url);
+  if (pending) pending(item.id);
+});
+
+async function downloadChatMedia(msg, sender) {
+  if (!sender.tab || !msg.clientId?.startsWith('chat:') ||
+      !/^(?:jpg|png|webp|gif|mp4|webm|avif)$/.test(msg.ext)) return { ok: false };
+  const page = new URL(sender.url);
+  if (!['https://x.com', 'https://twitter.com', 'https://mobile.x.com', 'https://pro.x.com'].includes(page.origin)) return { ok: false };
+  const file = chatFile(msg.url, /^(mp4|webm)$/.test(msg.ext), page.origin);
+  if (!file || (!file.blob && file.ext !== msg.ext)) return { ok: false };
+  const source = new URL(msg.url);
+  const origin = { tabId: sender.tab.id, clientId: msg.clientId };
+  if (file.blob) {
+    if (pendingBlobs.has(msg.url)) return { ok: false };
+    const timer = setTimeout(() => {
+      pendingBlobs.delete(msg.url);
+      chrome.tabs.sendMessage(origin.tabId, {
+        type: 'xvd:download-done', clientId: origin.clientId, state: 'interrupted',
+      }).catch(() => {});
+    }, 30000);
+    pendingBlobs.set(msg.url, (id) => {
+      clearTimeout(timer);
+      pendingBlobs.delete(msg.url);
+      trackPrivateDownload(id, origin);
+    });
+    return { ok: true, useAnchor: true };
+  }
+  const id = await chrome.downloads.download({
+    url: source.href, filename: `X-media-${Date.now()}.${msg.ext}`,
+    saveAs: !!(await getSettings()).askWhereToSave, conflictAction: 'uniquify',
+  });
+  await trackPrivateDownload(id, origin);
+  return { ok: true, downloadId: id };
+}
+
+async function trackPrivateDownload(id, origin) {
+  await rememberDownloadOrigin(id, origin).catch(() => {});
+  const [item] = await chrome.downloads.search({ id }).catch(() => []);
+  if (item && ['complete', 'interrupted'].includes(item.state)) notifyDownloadDone(id, item.state);
 }
 
 async function resolveVideoFile(req) {
@@ -328,8 +375,8 @@ async function startImageDownload(req, origin) {
         user: screenName,
         id: req.tweetId,
         quality: 'img',
-        index: i,
-        count: uniq.length,
+        index: req.imageIndex ?? i,
+        count: req.imageCount || uniq.length,
         date: Date.now(),
         postDate: req.postDate || 0,
         text: req.text || '',
@@ -355,7 +402,7 @@ async function startImageDownload(req, origin) {
       const downloadId = await chrome.downloads.download({
         url,
         filename,
-        saveAs: !!settings.askWhereToSave && !req.batchId && i === 0,
+        saveAs: !!settings.askWhereToSave && !req.batchId && !req.skipDialog && i === 0,
         conflictAction: 'uniquify',
       });
       await rememberDownloadOrigin(downloadId, origin).catch(() => {});
@@ -371,7 +418,7 @@ async function startImageDownload(req, origin) {
   }
 
   if (!started) throw new Error(t('toastErrImagesFailed'));
-  const review = !req.batchId ? await recordDownloadForReview().catch(() => null) : null;
+  const review = !req.batchId && !req.imageIndex ? await recordDownloadForReview().catch(() => null) : null;
   const folder = firstName.includes('/')
     ? firstName.slice(0, firstName.lastIndexOf('/'))
     : t('optionsFolderDownloads');
@@ -399,6 +446,10 @@ async function updateDownload(delta) {
   if (delta.error) patch.error = delta.error.current || '';
   if (delta.filename && delta.filename.current) patch.filename = delta.filename.current;
   if (!Object.keys(patch).length) return;
+  if (downloadOrigins.get(delta.id)?.clientId.startsWith('chat:')) {
+    if (patch.state) notifyDownloadDone(delta.id, patch.state);
+    return;
+  }
 
   let updated = await updateHistoryEntry({ downloadId: delta.id }, patch);
 
@@ -435,6 +486,17 @@ chrome.downloads.onChanged.addListener((delta) => {
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || !msg.type) return;
+
+  if (msg.type === 'xvd:chat-save') {
+    downloadChatMedia(msg, sender).then(sendResponse, () => sendResponse({ ok: false }));
+    return true;
+  }
+
+  if (msg.type === 'xvd:first-photo') {
+    if (sender.frameId !== 0 || sender.url !== FIRST_PHOTO || !sender.tab) return;
+    claimFirstPhoto(sender.tab.id).then(sendResponse, () => sendResponse(null));
+    return true;
+  }
 
   if (msg.type === 'xvd:tg-ping' || msg.type === 'xvd:tg-save') {
     const run = msg.type === 'xvd:tg-ping' ? findTgCloud() : saveToTgCloud(msg);
@@ -590,6 +652,26 @@ async function setUninstallUrl() {
 // Refresh on every worker start, including browser restarts.
 setUninstallUrl();
 
+const FIRST_PHOTO = 'https://x.com/NASAWebb/status/2134003374672560427';
+
+async function claimFirstPhoto(tabId) {
+  const { firstPhoto } = await chrome.storage.session.get('firstPhoto');
+  if (firstPhoto?.tabId !== tabId) return null;
+  await chrome.storage.session.remove('firstPhoto');
+  return firstPhoto.expires > Date.now() ? welcomeUrl(siteDetails()) : null;
+}
+
+async function openFirstPhoto() {
+  // Reserve the tab before navigation so even a cached document can claim it.
+  const { id } = await chrome.tabs.create({ url: 'about:blank' });
+  try {
+    await chrome.storage.session.set({ firstPhoto: { tabId: id, expires: Date.now() + 60000 } });
+    await chrome.tabs.update(id, { url: FIRST_PHOTO });
+  } catch {
+    await chrome.tabs.update(id, { url: welcomeUrl(siteDetails()) });
+  }
+}
+
 chrome.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === 'install') {
     try {
@@ -599,8 +681,8 @@ chrome.runtime.onInstalled.addListener(async (details) => {
         const pad = (n) => String(n).padStart(2, '0');
         const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
         await chrome.storage.local.set({ installedDate: date });
+        await openFirstPhoto();
       }
-      await chrome.tabs.create({ url: welcomeUrl(siteDetails()) });
     } catch (e) {
       console.warn('Install welcome page failed:', e);
     }

@@ -1,4 +1,10 @@
 {
+  "firstPhotoMenu": {
+    "message": "이 메뉴를 열어 다운로드 버튼을 찾으세요"
+  },
+  "firstPhotoHint": {
+    "message": "여기를 눌러 이 사진을 다운로드하세요"
+  },
   "extName": {
     "message": "무료 X(트위터) 동영상 다운로더 – 동영상, GIF 및 사진 저장",
     "description": "Extension name shown in the browser and the Chrome Web Store"
@@ -291,6 +297,38 @@
     "message": "다운로드마다 Chrome의 ‘다른 이름으로 저장’ 대화상자가 열려 원하는 폴더를 고를 수 있습니다. 위의 하위 폴더보다 우선합니다.",
     "description": "Settings: save-as checkbox help text"
   },
+  "optionsPhotoZoom": {
+    "message": "X 사진 뷰어에서 확대/축소 사용",
+    "description": "Photo viewer: Zoom photos in the X viewer"
+  },
+  "optionsPhotoZoomHint": {
+    "message": "XZoom이 설치된 경우 XZoom에서 확대/축소를 제어합니다.",
+    "description": "Photo viewer: When XZoom is installed, it controls zoom."
+  },
+  "zoomViewer": {
+    "message": "스크롤하여 확대/축소하고 드래그하여 이동",
+    "description": "Photo viewer: Scroll to zoom and drag to pan"
+  },
+  "zoomOut": {
+    "message": "축소",
+    "description": "Photo viewer: Zoom out"
+  },
+  "zoomIn": {
+    "message": "확대",
+    "description": "Photo viewer: Zoom in"
+  },
+  "zoomFit": {
+    "message": "창에 맞추기",
+    "description": "Photo viewer: Fit to window"
+  },
+  "zoomActual": {
+    "message": "실제 크기",
+    "description": "Photo viewer: Actual size"
+  },
+  "zoomRetry": {
+    "message": "원본 다시 불러오기",
+    "description": "Photo viewer: Retry original image"
+  },
   "optionsShowButton": {
     "message": "타임라인 동영상 아래에 다운로드 버튼 표시",
     "description": "Settings: timeline button checkbox"
@@ -444,6 +482,28 @@
   "toastDownloadAgain": {
     "message": "다시 다운로드",
     "description": "Toast retry button tooltip and aria-label"
+  },
+  "retryFailed": {
+    "message": "실패한 항목만 다시 시도",
+    "description": "Retry only failed items"
+  },
+  "downloadUnknown": {
+    "message": "브라우저 다운로드 기록에서 결과를 확인하세요",
+    "description": "Download status unavailable"
+  },
+  "downloadPartial": {
+    "message": "$TOTAL$개 중 $DONE$개 저장됨",
+    "description": "Number of saved files in a group",
+    "placeholders": {
+      "done": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
   },
   "toastPreparing": {
     "message": "다운로드 준비 중…",

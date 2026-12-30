@@ -1,4 +1,10 @@
 {
+  "firstPhotoMenu": {
+    "message": "Abra este menu para ver a opção de download"
+  },
+  "firstPhotoHint": {
+    "message": "Clique aqui para baixar esta foto"
+  },
   "extName": {
     "message": "Grátis: baixe vídeos, GIFs e fotos do X (Twitter)",
     "description": "Extension name shown in the browser and the Chrome Web Store"
@@ -291,6 +297,38 @@
     "message": "Abre o diálogo “Salvar como” do Chrome em cada download para você escolher qualquer pasta. Substitui a subpasta acima.",
     "description": "Settings: save-as checkbox help text"
   },
+  "optionsPhotoZoom": {
+    "message": "Ampliar fotos no visualizador do X",
+    "description": "Photo viewer: Zoom photos in the X viewer"
+  },
+  "optionsPhotoZoomHint": {
+    "message": "Se o XZoom estiver instalado, ele controla o zoom.",
+    "description": "Photo viewer: When XZoom is installed, it controls zoom."
+  },
+  "zoomViewer": {
+    "message": "Role para ampliar e arraste para mover",
+    "description": "Photo viewer: Scroll to zoom and drag to pan"
+  },
+  "zoomOut": {
+    "message": "Reduzir",
+    "description": "Photo viewer: Zoom out"
+  },
+  "zoomIn": {
+    "message": "Ampliar",
+    "description": "Photo viewer: Zoom in"
+  },
+  "zoomFit": {
+    "message": "Ajustar à janela",
+    "description": "Photo viewer: Fit to window"
+  },
+  "zoomActual": {
+    "message": "Tamanho real",
+    "description": "Photo viewer: Actual size"
+  },
+  "zoomRetry": {
+    "message": "Recarregar a imagem original",
+    "description": "Photo viewer: Retry original image"
+  },
   "optionsShowButton": {
     "message": "Mostrar um botão Baixar abaixo dos vídeos na timeline",
     "description": "Settings: timeline button checkbox"
@@ -444,6 +482,28 @@
   "toastDownloadAgain": {
     "message": "Baixar de novo",
     "description": "Toast retry button tooltip and aria-label"
+  },
+  "retryFailed": {
+    "message": "Tentar novamente apenas as que falharam",
+    "description": "Retry only failed items"
+  },
+  "downloadUnknown": {
+    "message": "Confira os downloads do navegador",
+    "description": "Download status unavailable"
+  },
+  "downloadPartial": {
+    "message": "$DONE$ de $TOTAL$ salvos",
+    "description": "Number of saved files in a group",
+    "placeholders": {
+      "done": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
   },
   "toastPreparing": {
     "message": "Preparando o download…",

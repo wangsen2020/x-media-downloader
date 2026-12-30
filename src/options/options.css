@@ -267,6 +267,7 @@ input[type="text"], input[type="search"] { width: 100%; }
   align-items: start;
 }
 .setting-row input[type="checkbox"] { margin-top: 3px; }
+.setting-row label > .hint { display: block; margin: 5px 0 0; }
 .setting label { display: block; }
 .hint { margin: 4px 0 8px; color: var(--muted); font-size: 13px; }
 .hint code, .preview code {
@@ -277,6 +278,7 @@ input[type="text"], input[type="search"] { width: 100%; }
   white-space: nowrap;
 }
 .hint code { margin-inline-end: 2px; }
+.preview code { white-space: normal; overflow-wrap: anywhere; }
 .preview { margin: 8px 0 0; font-size: 13px; }
 .saved { margin-inline-start: 10px; color: var(--ok); font-size: 13px; font-weight: 600; }
 

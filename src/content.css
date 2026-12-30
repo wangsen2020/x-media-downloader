@@ -1,3 +1,191 @@
+[data-xvd-zoom] {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  font: 500 12px/1.4 system-ui, sans-serif;
+}
+[data-xvd-zoom][data-ready] { background: #080a0c; }
+[data-xvd-zoom] .xvd-zoom-stage,
+[data-xvd-zoom] .xvd-zoom-surface { position: absolute; inset: 0; }
+[data-xvd-zoom] .xvd-zoom-surface img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: none;
+  max-height: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+[data-xvd-zoom] .xvd-zoom-bar {
+  position: absolute;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid #ffffff38;
+  border-radius: 12px;
+  background: #15191ef2;
+  box-shadow: 0 4px 18px #0005;
+}
+[data-xvd-zoom] .xvd-zoom-bar > :not(:first-child) { margin-left: 10px; }
+[data-xvd-zoom] .xvd-zoom-bar output {
+  min-width: 42px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+}
+[data-xvd-zoom] button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+[data-xvd-zoom] button[hidden] { display: none; }
+[data-xvd-zoom] button:disabled { color: #8997a5; cursor: default; }
+[data-xvd-zoom] button:hover:enabled { background: #ffffff28; }
+[data-xvd-zoom] :is(button,.xvd-zoom-stage):focus-visible { outline: 2px solid #5fc3ff; outline-offset: -2px; }
+[data-xvd-zoom] button:is(:hover,:focus-visible)::after {
+  content: attr(aria-label);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  width: max-content;
+  max-width: 145px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: #161d24;
+  color: white;
+  pointer-events: none;
+}
+[data-xvd-zoom] button:first-child::after { left: 0; }
+[data-xvd-zoom] button:is(:last-child,[data-xvd-zoom-action="actual"])::after { right: 0; }
+@media (max-width: 340px) {
+  [data-xvd-zoom] .xvd-zoom-bar > :not(:first-child) { margin-left: 5px; }
+}
+.xvd-slot.xvd-photo-action {
+  display: flex;
+  /* Keep the permanent action anchored even if the hover action mounted first. */
+  order: -1;
+}
+.xvd-photo-action > button.xvd-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: white;
+  background: rgb(0 0 0 / 68%);
+  box-shadow: 0 1px 4px #0004;
+  cursor: pointer;
+}
+.xvd-photo-action .xvd-btn svg { display: block; width: 19px; height: 19px; }
+.xvd-photo-action button.xvd-btn[data-xvd-state="complete"] { background: #00684f; }
+.xvd-photo-action button.xvd-btn[data-xvd-state="failed"] { background: #a22531; }
+.xvd-btn[data-xvd-state="busy"] { cursor: progress; }
+@keyframes xvd-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .xvd-btn[data-xvd-state="busy"] svg { animation: xvd-spin 1s linear infinite; }
+}
+.xvd-btn__stack { position: relative; }
+.xvd-btn:is(:focus-visible, :hover):not(.xvd-first-target) .xvd-btn__stack::after {
+  content: attr(data-hint);
+  position: absolute;
+  top: calc(100% + 11px);
+  right: -5px;
+  width: max-content;
+  max-width: min(180px, 52vw);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #15202b;
+  color: white;
+  font: 500 12px/16px system-ui, sans-serif;
+  pointer-events: none;
+  z-index: 5;
+}
+.xvd-photo-action > button.xvd-btn:is(:hover, :focus-visible, .xvd-first-target) {
+  background: #075fa7;
+  outline: 2px solid white;
+  outline-offset: 0;
+}
+.xvd-first-photo {
+  position: fixed;
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(300px, 100vw - 20px);
+  padding: 10px 10px 10px 15px;
+  border-radius: 14px;
+  color: white;
+  font: 600 14px/20px system-ui, sans-serif;
+}
+.xvd-first-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #075fa7;
+  border-radius: inherit;
+  box-shadow: 0 4px 18px #0003;
+}
+.xvd-first-arrow {
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  width: 40px;
+  height: 40px;
+  left: calc(var(--arrow) - 20px);
+  top: 100%;
+}
+.xvd-first-arrow svg { display: block; overflow: visible; }
+.xvd-first-below .xvd-first-arrow { top: -40px; transform: scaleY(-1); }
+.xvd-first-photo[data-side] .xvd-first-arrow { top: calc(var(--arrow) - 20px); }
+.xvd-first-photo[data-side="left"] .xvd-first-arrow { left: 100%; transform: rotate(-90deg); }
+.xvd-first-photo[data-side="right"] .xvd-first-arrow { left: -40px; transform: rotate(90deg); }
+.xvd-first-photo [role="button"] {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-inline-start: 10px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.xvd-first-photo [role="button"]:is(:hover, :focus-visible) { background: #ffffff38; }
+.xvd-first-photo [role="button"]:is(:hover, :focus-visible)::before {
+  content: attr(aria-label);
+  position: absolute;
+  bottom: 100%;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #15202b;
+}
+[data-goodexts-post] :not(.xvd-photo-action) > button.xvd-first-target {
+  outline: 2px solid #1d9bf0 !important;
+  outline-offset: 2px;
+}
+article [role="group"] > .xvd-slot > button.xvd-first-target .xvd-btn__disc {
+  background: #1d9bf026;
+  outline: 2px solid #1d9bf0;
+}
+article [role="group"] > .xvd-slot > button.xvd-first-target .xvd-btn__color { color: #1d9bf0; }
+
 /* Mirrors the anatomy X uses for its own action buttons (bookmark / reply /
    like), because matching their structure is what makes this button sit in the
    bar exactly like its neighbours:
@@ -343,7 +531,10 @@ body > .xvd-toast {
   bottom: 28px;
   transform: translate(-50%, 20px);
   z-index: 2147483647;
-  max-width: 80vw;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  overflow-wrap: anywhere;
   padding: 10px 16px;
   border-radius: 9999px;
   background: rgb(29, 155, 240);
@@ -360,7 +551,7 @@ body > .xvd-toast--in {
   transform: translate(-50%, 0);
 }
 
-body > .xvd-toast--error { background: #f4212e; }
+body > .xvd-toast--error { background: #b92331; }
 body > .xvd-toast--ok { background: #00ba7c; }
 
 body > .xvd-toast > button:not(.xvd-toast__link) {
@@ -371,7 +562,8 @@ body > .xvd-toast > button:not(.xvd-toast__link) {
   height: 28px;
   padding: 4px;
   margin: 0;
-  margin-inline-start: 10px;
+  flex-shrink: 0;
+  box-sizing: border-box;
   border: 0;
   border-radius: 50%;
   background: transparent;

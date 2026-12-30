@@ -1,4 +1,10 @@
 {
+  "firstPhotoMenu": {
+    "message": "Open this menu to find Download"
+  },
+  "firstPhotoHint": {
+    "message": "Click here to download this photo"
+  },
   "extName": {
     "message": "Free Twitter Video Downloader for X – MP4, GIFs & Photos",
     "description": "Extension name shown in the browser and the Chrome Web Store"
@@ -291,6 +297,38 @@
     "message": "Opens Chrome’s “Save As” dialog for each download so you can choose any folder. Overrides the subfolder above.",
     "description": "Settings: save-as checkbox help text"
   },
+  "optionsPhotoZoom": {
+    "message": "Zoom photos in the X viewer",
+    "description": "Photo viewer: Zoom photos in the X viewer"
+  },
+  "optionsPhotoZoomHint": {
+    "message": "When XZoom is installed, it controls zoom.",
+    "description": "Photo viewer: When XZoom is installed, it controls zoom."
+  },
+  "zoomViewer": {
+    "message": "Scroll to zoom and drag to pan",
+    "description": "Photo viewer: Scroll to zoom and drag to pan"
+  },
+  "zoomOut": {
+    "message": "Zoom out",
+    "description": "Photo viewer: Zoom out"
+  },
+  "zoomIn": {
+    "message": "Zoom in",
+    "description": "Photo viewer: Zoom in"
+  },
+  "zoomFit": {
+    "message": "Fit to window",
+    "description": "Photo viewer: Fit to window"
+  },
+  "zoomActual": {
+    "message": "Actual size",
+    "description": "Photo viewer: Actual size"
+  },
+  "zoomRetry": {
+    "message": "Retry original image",
+    "description": "Photo viewer: Retry original image"
+  },
   "optionsShowButton": {
     "message": "Show a Download button under videos in the timeline",
     "description": "Settings: timeline button checkbox"
@@ -444,6 +482,28 @@
   "toastDownloadAgain": {
     "message": "Download again",
     "description": "Toast retry button tooltip and aria-label"
+  },
+  "retryFailed": {
+    "message": "Retry failed downloads",
+    "description": "Retry only failed items"
+  },
+  "downloadUnknown": {
+    "message": "Check the browser’s downloads for the result",
+    "description": "Download status unavailable"
+  },
+  "downloadPartial": {
+    "message": "Saved $DONE$ of $TOTAL$",
+    "description": "Number of saved files in a group",
+    "placeholders": {
+      "done": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
   },
   "toastPreparing": {
     "message": "Preparing download…",
