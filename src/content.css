@@ -154,9 +154,6 @@
 }
 .xvd-first-arrow svg { display: block; overflow: visible; }
 .xvd-first-below .xvd-first-arrow { top: -40px; transform: scaleY(-1); }
-.xvd-first-photo[data-side] .xvd-first-arrow { top: calc(var(--arrow) - 20px); }
-.xvd-first-photo[data-side="left"] .xvd-first-arrow { left: 100%; transform: rotate(-90deg); }
-.xvd-first-photo[data-side="right"] .xvd-first-arrow { left: -40px; transform: rotate(90deg); }
 .xvd-first-photo [role="button"] {
   display: grid;
   place-items: center;
@@ -176,15 +173,11 @@
   border-radius: 6px;
   background: #15202b;
 }
-[data-goodexts-post] :not(.xvd-photo-action) > button.xvd-first-target {
-  outline: 2px solid #1d9bf0 !important;
-  outline-offset: 2px;
-}
-article [role="group"] > .xvd-slot > button.xvd-first-target .xvd-btn__disc {
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-first-target .xvd-btn__disc {
   background: #1d9bf026;
   outline: 2px solid #1d9bf0;
 }
-article [role="group"] > .xvd-slot > button.xvd-first-target .xvd-btn__color { color: #1d9bf0; }
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-first-target .xvd-btn__color { color: #1d9bf0; }
 
 /* Mirrors the anatomy X uses for its own action buttons (bookmark / reply /
    like), because matching their structure is what makes this button sit in the
@@ -194,22 +187,17 @@ article [role="group"] > .xvd-slot > button.xvd-first-target .xvd-btn__color { c
      button.xvd-btn      interactive, no styling
        div __color       carries the colour
          div __stack     positioning context
-           div __disc    empty, absolute = the hover circle
+           div __disc    first-download hint only
            svg           the glyph
-
-   The disc is absolutely positioned and inset by -8px, so it paints 34.75px
-   across (18.75 + 8 + 8) while the button's own layout box stays the size of
-   the ICON. A button sized to the circle occupies more of the flex row than
-   X's do, which is what pushed this icon out of line with the rest.
 
    Specificity, not !important: every rule is anchored to where the element
    actually lives -- the button inside a post's action bar
-   (`article [role="group"] > .xvd-slot > button.xvd-btn`, 0,3,3) and the
+   (`article .xvd-slot:not(.xvd-photo-action) > button.xvd-btn`, 0,3,3) and the
    picker by its id (`body > #xvd-menu`, 1,0,1). X styles through single atomic
    classes (0,1,0) and bare element resets, so this wins without shouting, and
    anything that genuinely needs to override us (another extension hiding the
    button for a screenshot, say) still can. Don't add !important here. */
-article [role="group"] > div.xvd-slot {
+article div.xvd-slot:not(.xvd-photo-action) {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -218,7 +206,7 @@ article [role="group"] > div.xvd-slot {
   padding: 0;
 }
 
-article [role="group"] > .xvd-slot > button.xvd-btn {
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -243,61 +231,81 @@ article [role="group"] > .xvd-slot > button.xvd-btn {
   appearance: none;
 }
 
-article [role="group"] > .xvd-slot > button.xvd-btn .xvd-btn__color {
+/* Split each 10px gap across the adjacent hit areas. The native action
+   row extends 8px beyond the post, so retain that inset at the outer edge. */
+article :has(> .xvd-slot[data-goodexts-download]:not(.xvd-photo-action)) > :is([data-engagement-action="share"], :has([data-engagement-action="share"])) .x-engagement-pill:is(.w-9, .w-10) {
+  width: max-content;
+  padding-inline: 5px;
+}
+
+article [data-engagement-action] ~ div.xvd-slot:not(.xvd-photo-action) > button.xvd-btn {
+  padding-inline: 5px 8px;
+}
+
+/* Only suppress the native share hover layer beside our timeline control. */
+article :has(> .xvd-slot[data-goodexts-download]:not(.xvd-photo-action)) [data-engagement-action="share"] .x-engagement-pill::before {
+  background: transparent;
+  box-shadow: none;
+}
+
+article :has(> .xvd-slot[data-goodexts-download]:not(.xvd-photo-action)) [data-engagement-action="share"]:focus-visible svg,
+article :has(> .xvd-slot[data-goodexts-download]:not(.xvd-photo-action)) [data-engagement-action="share"] :focus-visible svg {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-btn .xvd-btn__color {
   display: flex;
   align-items: center;
   color: rgb(83, 100, 113);
   transition: color 0.2s ease;
 }
 
-article [role="group"] > .xvd-slot > button.xvd-btn .xvd-btn__stack {
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-btn .xvd-btn__stack {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* The hover circle. Empty by design -- it exists only to be a background. */
-article [role="group"] > .xvd-slot > button.xvd-btn .xvd-btn__disc {
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-first-target .xvd-btn__disc {
   position: absolute;
-  inset: -8px;
+  inset: -5px;
   border-radius: 9999px;
-  background-color: transparent;
-  transition: background-color 0.2s ease;
   pointer-events: none;
 }
 
-article [role="group"] > .xvd-slot > button.xvd-btn:hover .xvd-btn__disc,
-article [role="group"] > .xvd-slot > button.xvd-btn:focus-visible .xvd-btn__disc {
-  background-color: rgba(29, 155, 240, 0.1);
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-btn:focus-visible svg {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
-article [role="group"] > .xvd-slot > button.xvd-btn:hover .xvd-btn__color,
-article [role="group"] > .xvd-slot > button.xvd-btn:focus-visible .xvd-btn__color {
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-btn:hover .xvd-btn__color,
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-btn:focus-visible .xvd-btn__color {
   color: rgb(29, 155, 240);
 }
 
 /* X's dim / lights-out themes use a lighter grey for action icons. */
 @media (prefers-color-scheme: dark) {
-  article [role="group"] > .xvd-slot > button.xvd-btn .xvd-btn__color {
+  article .xvd-slot:not(.xvd-photo-action) > button.xvd-btn .xvd-btn__color {
     color: rgb(113, 118, 123);
   }
 }
 
-article [role="group"] > .xvd-slot > button.xvd-btn::before,
-article [role="group"] > .xvd-slot > button.xvd-btn::after {
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-btn::before,
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-btn::after {
   content: none;
   display: none;
 }
 
-article [role="group"] > .xvd-slot > button.xvd-btn svg path {
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-btn svg path {
   fill: currentColor;
 }
 
 /* Same 1.25em / 18.75px as X's own action icons. `display: block` kills the
    inline baseline gap, which is what lifted the icon above the row. `position:
    relative` puts it over the disc without a z-index on either. */
-article [role="group"] > .xvd-slot > button.xvd-btn svg {
+article .xvd-slot:not(.xvd-photo-action) > button.xvd-btn svg {
   position: relative;
   width: 1.25em;
   height: 1.25em;

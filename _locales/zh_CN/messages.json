@@ -1,7 +1,4 @@
 {
-  "firstPhotoMenu": {
-    "message": "点这里展开菜单，找到下载按钮"
-  },
   "firstPhotoHint": {
     "message": "点这里，下载这张图片"
   },
@@ -519,15 +516,26 @@
       }
     }
   },
-  "toastAlready": {
-    "message": "已经下载过 · $DATE$",
-    "description": "Toast when this media is already in the downloaded index",
-    "placeholders": {
-      "date": {
-        "content": "$1",
-        "example": "4/2/2026"
-      }
-    }
+  "viewSavedLocation": {
+    "message": "查看下载位置"
+  },
+  "savedLocation": {
+    "message": "下载位置"
+  },
+  "checkingLocation": {
+    "message": "正在查找文件…"
+  },
+  "revealSaved": {
+    "message": "在文件夹中显示"
+  },
+  "savedMissing": {
+    "message": "文件已移动或删除"
+  },
+  "savedUnavailable": {
+    "message": "浏览器下载记录不可用"
+  },
+  "redownloadAll": {
+    "message": "全部重新下载"
   },
   "toastNoImage": {
     "message": "找不到可下载的图片",

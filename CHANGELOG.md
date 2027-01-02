@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.10.3
+
+- Restore the zoom toolbar, wheel zoom and drag controls in the new X photo viewer. Leave native post controls outside the zoom surface and yield to standalone XZoom.
+
+## 1.10.2
+
+- Save X article covers and link preview images directly from the timeline, even without a post link. Refresh the download controls when the tab regains focus.
+
+## 1.10.1
+
+- Restore the standalone download button on X timelines that use the new reply and like controls. The first-download hint points directly to the button and leaves post statistics untouched.
+- Click a completed post download to see saved paths and show a file in its folder. Missing files and cleared browser records have separate messages. A gallery can be downloaded again one file at a time or as a group.
+
 ## 1.10.0
 
 - Keep the download button visible on scrolling photo galleries, preserve the original photo numbers beyond four images, and recover missing thumbnails from X's own page data.

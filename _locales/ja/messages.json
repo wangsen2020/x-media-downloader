@@ -1,7 +1,4 @@
 {
-  "firstPhotoMenu": {
-    "message": "このメニューを開くとダウンロードできます"
-  },
   "firstPhotoHint": {
     "message": "ここをクリックして画像を保存"
   },
@@ -519,15 +516,26 @@
       }
     }
   },
-  "toastAlready": {
-    "message": "ダウンロード済み · $DATE$",
-    "description": "Toast when this media is already in the downloaded index",
-    "placeholders": {
-      "date": {
-        "content": "$1",
-        "example": "4/2/2026"
-      }
-    }
+  "viewSavedLocation": {
+    "message": "保存先を確認"
+  },
+  "savedLocation": {
+    "message": "保存先"
+  },
+  "checkingLocation": {
+    "message": "ファイルを確認中…"
+  },
+  "revealSaved": {
+    "message": "フォルダに表示"
+  },
+  "savedMissing": {
+    "message": "ファイルは移動または削除されました"
+  },
+  "savedUnavailable": {
+    "message": "ブラウザのダウンロード記録を確認できません"
+  },
+  "redownloadAll": {
+    "message": "すべて再ダウンロード"
   },
   "toastNoImage": {
     "message": "このポストの画像をダウンロードできません",

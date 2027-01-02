@@ -36,12 +36,13 @@ test('classic content guard disconnects observer and disposes batch once', () =>
     invalidated: false, chrome: { runtime: { id: undefined } },
     mo: { disconnect: () => calls.push('disconnect') },
     batchApi: { dispose: () => calls.push('dispose') }, scanTimer: 1, contextTimer: 2,
+    scanFallback: 3, clearTimeout: id => calls.push('timer:' + id),
     cancelAnimationFrame: () => calls.push('cancel'), clearInterval: () => calls.push('clear'),
   });
   vm.runInContext(guard, ctx);
   assert.equal(ctx.contextValid(), false);
   assert.equal(ctx.contextValid(), false);
-  assert.deepEqual(calls, ['disconnect', 'cancel', 'clear', 'dispose']);
+  assert.deepEqual(calls, ['disconnect', 'cancel', 'timer:3', 'clear', 'dispose']);
 });
 
 test('batch close label is translated in all nine locales', () => {
@@ -69,4 +70,26 @@ test('manifest content scripts are classic scripts', () => {
       assert.equal(hit, undefined, `${rel} has a top-level import or export`);
     }
   }
+});
+
+test('an occluded focused tab can start without a frame and drains one pending scan', () => {
+  const source = readFileSync(join(root, 'src/content.js'), 'utf8');
+  let ready, timer, scans = 0;
+  const doc = { hidden: true, hasFocus: () => true, readyState: 'loading',
+    addEventListener(name, fn) { if (name === 'DOMContentLoaded') ready = fn; } };
+  const ctx = vm.createContext({
+    document: doc, contextValid: () => true, scanTimer: 0, scanFallback: 0,
+    requestAnimationFrame: () => 1, cancelAnimationFrame() {}, clearTimeout() {},
+    setTimeout(fn) { timer = fn; return 2; }, scan() { scans++; },
+    MutationObserver: class { observe() {} }, watchOwner() {}, observeMedia: {},
+    window: { addEventListener() {} },
+  });
+  vm.runInContext(source.slice(source.indexOf('  function scheduleScan()'), source.indexOf('  // --- popup / background queries')), ctx);
+  assert.equal(typeof ready, 'function');
+  doc.body = {};
+  ready();
+  timer();
+  assert.equal(scans, 1);
+  ctx.flushScan();
+  assert.equal(scans, 1);
 });

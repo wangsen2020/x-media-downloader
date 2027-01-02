@@ -1,3 +1,4 @@
+import * as overlays from '../src/lib/media-overlays.js';
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,6 +11,25 @@ function functionSource(name, next) {
   return source.slice(source.indexOf(`  ${name}`), source.indexOf(next, source.indexOf(`  ${name}`)));
 }
 
+test('download bar supports native action rows without role and ignores nested posts', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(functionSource('function postActionBar', '  function decorate'), ctx);
+  const nodes = {};
+  const article = { querySelectorAll: selector => nodes[selector] || [] };
+  const classic = { closest: () => article };
+  nodes['[role="group"]'] = [classic];
+  assert.equal(ctx.postActionBar(article), classic);
+  const row = { contains: el => el === like };
+  const like = { closest: () => article, parentElement: row };
+  const reply = { closest: () => article, parentElement: { parentElement: row, contains: () => false } };
+  nodes['[data-engagement-action="reply"]'] = [{ closest: () => ({}) }, reply];
+  nodes['[data-engagement-action="like"],[data-engagement-action="unlike"]'] = [like];
+  assert.equal(ctx.postActionBar(article), row);
+  delete nodes['[role="group"]'];
+  nodes['[data-engagement-action="reply"]'].pop();
+  assert.equal(ctx.postActionBar(article), row);
+});
+
 test('fresh media classification covers empty, video, image and mixed snapshots', () => {
   assert.equal(mediaKind(false), null);
   assert.equal(mediaKind(true), 'video');
@@ -21,10 +41,15 @@ test('article scan keeps deduplicated photos when a video mounts later', () => {
   let hasVideo = false;
   const url = 'https://pbs.twimg.com/media/photo?format=jpg&name=small';
   const article = {
-    querySelector: () => hasVideo ? {} : null,
-    querySelectorAll: () => [{ src: url, closest: () => null }, { currentSrc: url, closest: () => null }, { src: 'https://pbs.twimg.com/profile_images/avatar.jpg', closest: () => null }],
+    querySelectorAll: selector => selector.includes('videoPlayer') ? (hasVideo ? [video] : []) :
+      [url, url, 'https://pbs.twimg.com/profile_images/avatar.jpg'].map(src => ({ src, closest: owner })),
   };
-  const ctx = vm.createContext({ mediaKind, statusInfoFromArticle: () => null, MEDIA_URL_RE: /pbs\.twimg\.com\/(media|card_img)\// });
+  function owner(selector) {
+    return selector === 'article' ? article : selector.includes('tweetPhoto') ? article : null;
+  }
+  const video = { closest: owner,
+  };
+  const ctx = vm.createContext({ mediaKind, statusInfoFromArticle: () => null, overlays });
   vm.runInContext(functionSource('function articleMedia', '  function tweetText'), ctx);
   assert.equal(ctx.articleMedia(article).kind, 'image');
   hasVideo = true;
@@ -37,6 +62,7 @@ test('article scan keeps deduplicated photos when a video mounts later', () => {
 function downloadHarness(fresh, responses) {
   const requests = [];
   const toasts = [];
+  const locations = [];
   const ctx = vm.createContext({
     contextValid: () => true,
     mediaReady: Promise.resolve(), articleMedia: () => fresh,
@@ -52,10 +78,11 @@ function downloadHarness(fresh, responses) {
       ctx.downloads.finish({ clientId: msg.clientId, state: 'complete' });
       return responses[msg.kind] || { ok: true, filename: msg.kind };
     },
+    showSaved: files => locations.push(files),
     refresh() {}, review() {}, toast: ctx.toast, t: ctx.t,
   });
   vm.runInContext(functionSource('function publicItems', '  function showDriveAuthModal'), ctx);
-  return { ctx, requests, toasts };
+  return { ctx, requests, toasts, locations };
 }
 
 test('late mixed snapshot downloads video at default quality and original photos with per-file completion', async () => {
@@ -74,7 +101,8 @@ test('mixed duplicate retry only repeats skipped video and explicit menu targets
   const h = downloadHarness({ kind: 'mixed', images: ['photo'] }, { video: { duplicate: true, at: 0 } });
   const info = { article: {}, tweetId: '123', screenName: 'user' };
   await h.ctx.requestDownload(info);
-  await h.toasts[0][2]();
+  assert.equal(h.locations[0].length, 1);
+  await h.locations[0][0].retry();
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(h.requests.map((r) => r.kind), ['video', 'image', 'video']);
   assert.equal(h.requests[2].force, true);
@@ -147,17 +175,31 @@ test('existing icon button refreshes title and aria label after video mounts', (
 test('article scan excludes posters under either video wrapper and retains mixed photos', () => {
   for (const wrapper of ['videoPlayer', 'videoComponent']) {
     let photos = [];
-    const poster = { src: 'https://pbs.twimg.com/media/cover.jpg', closest: (selector) => {
-      assert.ok(selector.includes(`[data-testid="${wrapper}"]`));
-      return {};
-    } };
-    const article = { querySelector: () => ({}), querySelectorAll: () => [poster, ...photos] };
-    const ctx = vm.createContext({ mediaKind, statusInfoFromArticle: () => null, MEDIA_URL_RE: /pbs\.twimg\.com\/(media|card_img)\// });
+    const video = { closest: selector => selector === 'article' ? article : null };
+    const poster = { src: 'https://pbs.twimg.com/media/cover.jpg', closest: selector =>
+      selector.includes(`[data-testid="${wrapper}"]`) ? video : video.closest(selector) };
+    const article = { querySelectorAll: selector => selector.includes('videoPlayer') ? [video] : [poster, ...photos] };
+    const ctx = vm.createContext({ mediaKind, statusInfoFromArticle: () => null, overlays });
     vm.runInContext(functionSource('function articleMedia', '  function tweetText'), ctx);
     assert.equal(ctx.articleMedia(article).kind, 'video');
     assert.deepEqual(Array.from(ctx.articleMedia(article).images), []);
-    photos = [{ src: 'https://pbs.twimg.com/media/photo.jpg', closest: () => null }];
+    photos = [{ src: 'https://pbs.twimg.com/media/photo.jpg', closest: s => s.includes('tweetPhoto') ? article : video.closest(s) }];
     assert.equal(ctx.articleMedia(article).kind, 'mixed');
     assert.deepEqual(Array.from(ctx.articleMedia(article).images), [photos[0].src]);
   }
+});
+
+test('standalone image cards use the photo as source, never the surrounding status', () => {
+  const url = 'https://pbs.twimg.com/media/ABC?format=jpg&name=small';
+  const a = {};
+  const link = { protocol: 'https:', hostname: 'example.org', querySelector: () => null };
+  const img = { src: url, closest: s => ({ article: a, 'a[href]': link, '.x-image-shimmer': link })[s] };
+  assert.equal(overlays.postImage(a, img), url);
+  assert.equal(overlays.postImage({}, img), null);
+  for (const src of [url.replace('pbs.', 'fake.pbs.'), url.replace('media', 'profile_images'), url.replace('media', 'ext_tw_video_thumb')]) {
+    assert.equal(overlays.postImage(a, { ...img, src }), null);
+  }
+  const [item] = postItems({ tweetId: '', screenName: '' }, { kind: 'image', images: [url] });
+  assert.equal(item.key, 'i:ABC');
+  assert.equal(item.message.tweetUrl, url);
 });

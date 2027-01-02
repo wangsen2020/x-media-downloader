@@ -1,7 +1,4 @@
 {
-  "firstPhotoMenu": {
-    "message": "點這裡展開選單，找到下載按鈕"
-  },
   "firstPhotoHint": {
     "message": "點這裡下載這張圖片"
   },
@@ -519,15 +516,26 @@
       }
     }
   },
-  "toastAlready": {
-    "message": "已經下載過 · $DATE$",
-    "description": "Toast when this media is already in the downloaded index",
-    "placeholders": {
-      "date": {
-        "content": "$1",
-        "example": "4/2/2026"
-      }
-    }
+  "viewSavedLocation": {
+    "message": "查看下載位置"
+  },
+  "savedLocation": {
+    "message": "下載位置"
+  },
+  "checkingLocation": {
+    "message": "正在尋找檔案…"
+  },
+  "revealSaved": {
+    "message": "在資料夾中顯示"
+  },
+  "savedMissing": {
+    "message": "檔案已移動或刪除"
+  },
+  "savedUnavailable": {
+    "message": "瀏覽器下載紀錄無法使用"
+  },
+  "redownloadAll": {
+    "message": "全部重新下載"
   },
   "toastNoImage": {
     "message": "找不到可下載的圖片",

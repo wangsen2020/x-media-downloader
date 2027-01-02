@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extName__",
-  "version": "1.10.0",
+  "version": "1.10.3",
   "description": "__MSG_extDesc__",
   "icons": {
     "16": "icons/icon16.png",
@@ -89,6 +89,7 @@
         "src/lib/batch.js",
         "src/lib/media.js",
         "src/lib/download-actions.js",
+        "src/lib/saved-files.js",
         "src/lib/media-overlays.js",
         "src/lib/photo-zoom.js",
         "src/lib/panzoom.js",
@@ -103,5 +104,6 @@
       ]
     }
   ],
-  "minimum_chrome_version": "116"
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuMO7tRJU1vIAWt5LgQL9F1nFFspWhxp2SXs0JwszCC7y8naHKj4o285TUapr3GxfuE2KUpCqqbzmN1FWjJkmXbGtzgMVPENVKYxZyTFsKQa8vaPYdjcUHCnsxXheQnql/1gcz7/Y1hRZ5WGuUpYQ1Iy6dQBsjB/2cAooj9WM4FM4Fw7fXFmDaWUgiGciulGW+6+ey6klVqifGJ9HMFjCTNKebjWKq9SZtk/AGE8nGtniEo4E/QbWkcMHDeDxi9Rjb7L2SmYGuQcmcvWZeKpBc6EYtJ6YBsVO3timNhtxYQTlb2R1M1hbJb7JyuDS3LaOKQ4kzPyRX9yPE0lFuPtrwwIDAQAB"
 }

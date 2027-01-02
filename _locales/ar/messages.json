@@ -1,7 +1,4 @@
 {
-  "firstPhotoMenu": {
-    "message": "افتح هذه القائمة للعثور على زر التنزيل"
-  },
   "firstPhotoHint": {
     "message": "اضغط هنا لتنزيل هذه الصورة"
   },
@@ -519,15 +516,26 @@
       }
     }
   },
-  "toastAlready": {
-    "message": "تم التنزيل سابقًا · $DATE$",
-    "description": "Toast when this media is already in the downloaded index",
-    "placeholders": {
-      "date": {
-        "content": "$1",
-        "example": "4/2/2026"
-      }
-    }
+  "viewSavedLocation": {
+    "message": "عرض موقع التنزيل"
+  },
+  "savedLocation": {
+    "message": "موقع التنزيل"
+  },
+  "checkingLocation": {
+    "message": "جارٍ البحث عن الملف…"
+  },
+  "revealSaved": {
+    "message": "عرض في المجلد"
+  },
+  "savedMissing": {
+    "message": "تم نقل الملف أو حذفه."
+  },
+  "savedUnavailable": {
+    "message": "سجل التنزيل في المتصفح غير متاح."
+  },
+  "redownloadAll": {
+    "message": "تنزيل الكل مرة أخرى"
   },
   "toastNoImage": {
     "message": "تعذّر العثور على صورة قابلة للتنزيل في هذا المنشور",

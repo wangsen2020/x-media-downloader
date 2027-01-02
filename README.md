@@ -4,7 +4,7 @@
 
 # X Media Downloader
 
-**XDown 1.10.0** · [Download the ZIP](https://github.com/wangsen2020/x-media-downloader/releases/download/1.10.0/x-media-downloader-1.10.0.zip) · [Release notes](CHANGELOG.md)
+**XDown 1.10.3** · [Chrome Web Store](https://chromewebstore.google.com/detail/honcfokhpcchcffjhaahkcjiifkidolm) · [Release notes](CHANGELOG.md) · [Previous ZIP (1.10.0)](https://github.com/wangsen2020/x-media-downloader/releases/download/1.10.0/x-media-downloader-1.10.0.zip)
 
 A rewritten, open‑source Chrome/Edge extension (Manifest V3) for downloading
 videos, GIFs **and images** from **X / Twitter**.
@@ -25,7 +25,7 @@ get wrong:
 | **No download history** | Post downloads are recorded on the options page — thumbnail, account, quality, size, date, state — with search, re‑download, “show file”, export/import JSON. |
 | **No control over where files go** | A configurable **subfolder** inside your Downloads folder, plus an optional **“Ask where to save every time”** mode that opens Chrome’s Save‑As dialog so you can pick any location. |
 | **Always downloads the wrong quality** | A **default quality** setting (Highest / 1080p / 720p / 480p / 360p / Lowest, “closest below” your target) and a per‑download quality picker in the popup and the timeline button. |
-| **Saves the same file twice** | Already‑downloaded media is recognised (by the media itself, not the post, so reposts count too). One click shows “Already downloaded” instead of a `(1)` copy; a second icon downloads it anyway. |
+| **Saves the same file twice** | XDown recognizes the same media across reposts. Click the checkmark to see its saved path and reveal the file in its folder. |
 | **Everything in one heap** | Files go into one folder per account by default: `Downloads/X Media Downloader/<user>/`. |
 | **Manual cloud backup** | Right-click a post's download button → **Upload to Google Drive** to stream videos, GIFs, and photos directly to `X Media Downloader/@user` using least-privilege `drive.file` access, 4 MB resumable chunks, and 3-layer deduplication (`mediaKey` + `name` + `sha256Checksum`). |
 | **Website Card videos** | Extracts 1080p/720p MP4 variants embedded inside X Website Cards (`unified_card`) as well as standard tweets, GIFs, and multi-photo posts. |
@@ -110,7 +110,7 @@ X Media Downloader card.
 
 <img src="docs/promo-simple.webp" alt="The download icon sits in the post's action bar, next to Share" width="420">
 
-- **From the timeline:** a **⬇** download icon appears in the action bar of
+- **From the timeline:** a separate **⬇** download icon appears in the action bar of
   every post that has a video **or image(s)**. Click it to grab the video at
   your default quality, or all images at original resolution. **Alt‑click**
   (or disable *“downloads immediately”* in settings) to open a menu — video
@@ -143,10 +143,11 @@ X Media Downloader card.
   view-once and restricted attachments and does not reconstruct streams.
   Chat saves use generic filenames, stay out of XDown history and have no cloud
   actions. Browser download history and browser save preferences still apply.
-- **Already downloaded:** a second click shows *Already downloaded · date*
-  with a retry icon, instead of saving a duplicate. Picking a quality from the
-  right‑click menu always downloads. If you deleted the file, it downloads
-  again normally.
+- **Finding a download** — Click the checkmark on a post or expanded photo to
+  see the saved filenames and folders. Click a path to reveal that file.
+  If Chrome can no longer locate it, the dialog shows the last known location
+  when available. Use the retry icon to download a single file again, or use
+  the right-click menu to choose a quality.
 - **A whole profile:** open someone's **Media** tab (`x.com/<user>/media`),
   click the toolbar icon and choose **Download all media from @user**. A small
   panel at the top of the page shows progress, with pause and stop icons. See

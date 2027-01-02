@@ -1,7 +1,4 @@
 {
-  "firstPhotoMenu": {
-    "message": "이 메뉴를 열어 다운로드 버튼을 찾으세요"
-  },
   "firstPhotoHint": {
     "message": "여기를 눌러 이 사진을 다운로드하세요"
   },
@@ -519,15 +516,26 @@
       }
     }
   },
-  "toastAlready": {
-    "message": "이미 다운로드함 · $DATE$",
-    "description": "Toast when this media is already in the downloaded index",
-    "placeholders": {
-      "date": {
-        "content": "$1",
-        "example": "4/2/2026"
-      }
-    }
+  "viewSavedLocation": {
+    "message": "다운로드 위치 보기"
+  },
+  "savedLocation": {
+    "message": "다운로드 위치"
+  },
+  "checkingLocation": {
+    "message": "파일 확인 중…"
+  },
+  "revealSaved": {
+    "message": "폴더에서 보기"
+  },
+  "savedMissing": {
+    "message": "파일이 이동되었거나 삭제되었습니다."
+  },
+  "savedUnavailable": {
+    "message": "브라우저 다운로드 기록을 확인할 수 없습니다."
+  },
+  "redownloadAll": {
+    "message": "모두 다시 다운로드"
   },
   "toastNoImage": {
     "message": "이 게시물에서 다운로드할 이미지를 찾을 수 없음",
