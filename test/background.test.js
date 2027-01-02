@@ -15,6 +15,7 @@ test('download completion, duplicates, force, deleted files, and history re-down
   let deletedFile = false;
   let existenceCheckTriggered = false;
   const searches = [];
+  const revealed = [];
   const storage = (data) => ({
     async get(key) { return structuredClone(key == null ? data : { [key]: data[key] }); },
     async set(values) { Object.assign(data, structuredClone(values)); },
@@ -23,6 +24,7 @@ test('download completion, duplicates, force, deleted files, and history re-down
   globalThis.chrome = {
     storage: { local: storage(local), session: storage(session) },
     downloads: {
+      show(id) { revealed.push(id); },
       async download(options) {
         const id = nextId++;
         items.set(id, { id, state: 'in_progress', exists: true, filename: options.filename });
@@ -43,6 +45,7 @@ test('download completion, duplicates, force, deleted files, and history re-down
       onCreated: { addListener(fn) { created = fn; } },
     },
     runtime: {
+      id: 'test',
       onMessage: { addListener(fn) { message = fn; } },
       onInstalled: { addListener() {} },
       getURL(path) { return 'chrome-extension://test/' + path; },
@@ -75,6 +78,22 @@ test('download completion, duplicates, force, deleted files, and history re-down
   assert.equal(local.downloaded['v:99'].downloadId, 0);
   const duplicate = await send({ ...req, tweetId: '456' });
   assert.equal(duplicate.duplicate, true);
+  assert.equal(duplicate.downloadId, 0);
+  const location = { type: 'xvd:file-location', downloadId: 0, reveal: true };
+  const filename = 'C:/My Photos/saved (1).jpg';
+  Object.assign(items.get(0), { byExtensionId: 'test', filename });
+  assert.deepEqual(await send({ ...location, reveal: false }), { ok: true, filename });
+  assert.deepEqual(revealed, []);
+  assert.deepEqual(await send(location), { ok: true, filename });
+  items.get(0).exists = false;
+  assert.deepEqual(await send(location), { ok: false, missing: true, filename });
+  items.get(0).exists = true;
+  items.get(0).byExtensionId = 'unrelated';
+  assert.deepEqual(await send(location), { ok: false });
+  items.get(0).byExtensionId = 'test';
+  assert.deepEqual(await send({ ...location, downloadId: 5000 }), { ok: false });
+  assert.deepEqual(await send({ ...location, downloadId: null }), { ok: false });
+  assert.deepEqual(revealed, [0]);
   assert.equal(duplicate.ok, false);
   assert.equal(nextId, 1);
   assert.equal((await send({ ...req, force: true })).ok, true);

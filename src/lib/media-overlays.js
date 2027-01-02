@@ -62,6 +62,26 @@ export function publicPhotoURL(value) {
   return !format || /^(?:jpe?g|png|webp|gif|avif)$/i.test(format) ? value : null;
 }
 
+const excludedPost = '[data-testid="quoteTweet"],[data-testid="quotedTweet"],[data-quoted-tweet],[class~="group/quote"],[class~="group/quoted-tweet"]';
+
+export function ownsMedia(article, node) {
+  return node.closest('article') === article && !node.closest(excludedPost);
+}
+
+export function postImage(article, img) {
+  if (!ownsMedia(article, img) || img.closest(protectedMedia) ||
+      img.closest('video,[data-testid="videoPlayer"],[data-testid="videoComponent"],[data-testid="playButton"],[class~="group/video"]')) return null;
+  const src = img.currentSrc || img.src;
+  const standard = img.closest('[data-testid="tweetPhoto"],a[href*="/photo/"],[data-testid^="card."]');
+  if (standard && /^https:\/\/pbs\.twimg\.com\/card_img\//i.test(src)) return src;
+  if (!standard && !img.closest('[class~="group/article-card"]')) {
+    const link = img.closest('a[href]');
+    if (!link || !/^https?:$/.test(link.protocol) || /(^|\.)(x|twitter)\.com$/i.test(link.hostname) ||
+        !img.closest('.x-image-shimmer') || link.querySelector('video,[data-testid="playButton"]')) return null;
+  }
+  return publicPhotoURL(src);
+}
+
 function backgroundPhoto(container) {
   if (!container) return null;
   const bg = container.querySelector('[style*="background-image"]')?.style.backgroundImage || container.style.backgroundImage;
@@ -105,6 +125,18 @@ export function galleryPhotos(links, captured = []) {
   return { images, imageIndexes, imageCount: ordered.at(-1)?.[0] || 0 };
 }
 
+export function photoFrame(img) {
+  const legacy = img.closest('[data-testid="swipe-to-dismiss"]');
+  if (legacy) return legacy;
+  // Modern X transforms group/photo itself. Mount beside it in the slide's
+  // sizing container, outside native zoom handlers and above the action bar.
+  const group = img.closest('[class~="group/photo"]');
+  if (!group?.closest('[role="dialog"]')) return null;
+  const box = group.parentElement;
+  const slide = box?.parentElement;
+  return slide?.classList.contains('[container-type:size]') ? slide : box;
+}
+
 export function currentPhoto() {
   const match = location.pathname.match(/^\/([^/]+)\/status\/(\d+)\/photo\/([1-9]\d*)\/?$/);
   if (!match) return null;
@@ -123,7 +155,7 @@ export function currentPhoto() {
     const width = Math.min(r.right, innerWidth) - Math.max(0, r.left);
     const height = Math.min(r.bottom, innerHeight) - Math.max(0, r.top);
     if (width < 1 || height < 1 || width * height <= area) continue;
-    const frame = img.closest('[data-testid="swipe-to-dismiss"]');
+    const frame = photoFrame(img);
     const handledByZoom = document.documentElement.getAttribute('data-goodexts-xzoom-owner') === 'xzoom' &&
       frame?.querySelector(':scope > [data-xzoom-viewer]') && img.style.visibility === 'hidden';
     const nativeBackground = frame && getComputedStyle(img).opacity === '0' &&
@@ -134,7 +166,7 @@ export function currentPhoto() {
     const slides = slide?.parentElement?.children;
     if (slides?.length > 1 && slides.length >= Number(index) && slides[Number(index) - 1] !== slide) continue;
     area = width * height;
-    best = { img, screenName, tweetId, kind: 'image', images: [url], imageIndex: Number(index) - 1,
+    best = { img, frame, screenName, tweetId, kind: 'image', images: [url], imageIndex: Number(index) - 1,
       imageCount: Math.max(slides?.length || 1, Number(index)) };
   }
   return best;

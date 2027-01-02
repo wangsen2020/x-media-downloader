@@ -160,6 +160,10 @@ export function mountZoom(frame, img, src, t) {
   if (src !== original || !img.naturalWidth) loadOriginal();
 
   on(root, 'click', event => event.stopPropagation());
+  // Do not start X's carousel drag or click-to-zoom behind the viewer.
+  for (const type of ['pointerdown', 'mousedown', 'touchstart', 'dblclick']) {
+    on(root, type, event => event.stopPropagation());
+  }
   on(stage, 'wheel', event => {
     if (event.ctrlKey || event.metaKey || event.altKey || !event.deltaY) return;
     event.preventDefault();

@@ -1,7 +1,4 @@
 {
-  "firstPhotoMenu": {
-    "message": "Open this menu to find Download"
-  },
   "firstPhotoHint": {
     "message": "Click here to download this photo"
   },
@@ -519,15 +516,26 @@
       }
     }
   },
-  "toastAlready": {
-    "message": "Already downloaded · $DATE$",
-    "description": "Toast when this media is already in the downloaded index",
-    "placeholders": {
-      "date": {
-        "content": "$1",
-        "example": "4/2/2026"
-      }
-    }
+  "viewSavedLocation": {
+    "message": "View download location"
+  },
+  "savedLocation": {
+    "message": "Download location"
+  },
+  "checkingLocation": {
+    "message": "Checking file…"
+  },
+  "revealSaved": {
+    "message": "Show in folder"
+  },
+  "savedMissing": {
+    "message": "File moved or deleted."
+  },
+  "savedUnavailable": {
+    "message": "Browser record unavailable."
+  },
+  "redownloadAll": {
+    "message": "Download all again"
   },
   "toastNoImage": {
     "message": "Could not find a downloadable image for this tweet",

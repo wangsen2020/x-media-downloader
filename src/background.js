@@ -142,18 +142,32 @@ function notifyDownloadDone(downloadId, state, error) {
   }).catch(() => {});
 }
 
+async function refreshedDownload(id) {
+  // Chrome's first lookup schedules the filesystem check.
+  await chrome.downloads.search({ id });
+  await new Promise((resolve) => setTimeout(resolve, DOWNLOAD_EXISTS_REFRESH_DELAY_MS));
+  const [item] = await chrome.downloads.search({ id });
+  return item;
+}
+
+async function savedFileLocation({ downloadId, reveal }) {
+  if (!Number.isSafeInteger(downloadId) || downloadId < 0) return { ok: false };
+  const item = await refreshedDownload(downloadId);
+  if (!item || item.byExtensionId !== chrome.runtime.id || item.state !== 'complete') return { ok: false };
+  if (item.exists === false) return { ok: false, missing: true, filename: item.filename };
+  if (reveal) await chrome.downloads.show(downloadId);
+  return { ok: true, filename: item.filename };
+}
+
 async function duplicateResponse(url, force) {
   if (force) return null;
   const key = mediaKeyFromUrl(url);
   const saved = key && (await getDownloaded())[key];
   if (!saved) return null;
-  if (saved.downloadId != null) {
-    await chrome.downloads.search({ id: saved.downloadId });
-    await new Promise((resolve) => setTimeout(resolve, DOWNLOAD_EXISTS_REFRESH_DELAY_MS));
-    const [item] = await chrome.downloads.search({ id: saved.downloadId });
-    if (item && item.exists === false) return null;
-  }
-  return { ok: false, duplicate: true, at: saved.at, filename: saved.filename };
+  const item = saved.downloadId != null ? await refreshedDownload(saved.downloadId) : null;
+  if (item?.exists === false) return null;
+  return { ok: false, duplicate: true, at: saved.at, filename: item?.filename || saved.filename,
+    downloadId: saved.downloadId };
 }
 
 // A small file can finish before its download id is attached to history.
@@ -373,7 +387,7 @@ async function startImageDownload(req, origin) {
       settings.filenameTemplate,
       {
         user: screenName,
-        id: req.tweetId,
+        id: req.tweetId || mediaKeyFromUrl(url)?.slice(2),
         quality: 'img',
         index: req.imageIndex ?? i,
         count: req.imageCount || uniq.length,
@@ -551,6 +565,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       })
       .then((r) => sendResponse(r))
       .catch((e) => sendResponse({ ok: false, error: String(e.message || e) }));
+    return true;
+  }
+
+  if (msg.type === 'xvd:file-location') {
+    savedFileLocation(msg).then(sendResponse, () => sendResponse({ ok: false }));
     return true;
   }
 

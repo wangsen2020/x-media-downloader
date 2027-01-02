@@ -7,9 +7,11 @@
 
   let mo;
   let scanTimer = 0;
+  let scanFallback = 0;
   let batchApi;
   let contextTimer;
   let invalidated = false;
+  let closeSaved;
   let stopZoom;
   function contextValid() {
     if (invalidated) return false;
@@ -19,9 +21,11 @@
       return true;
     } catch (_) {
       invalidated = true;
+      if (typeof closeSaved === 'function') closeSaved();
       if (mo) mo.disconnect();
       if (typeof stopZoom === 'function') stopZoom();
       cancelAnimationFrame(scanTimer);
+      clearTimeout(scanFallback);
       clearInterval(contextTimer);
       if (batchApi && batchApi.dispose) batchApi.dispose();
       return false;
@@ -44,7 +48,7 @@
     zoom = null;
   }
   function syncZoom(viewer) {
-    const frame = viewer?.img?.closest('[data-testid="swipe-to-dismiss"]');
+    const frame = viewer?.frame;
     if (!frame || suspended || !zoomReady || settings.photoZoom === false || standalone() ||
         frame.querySelector('[data-xzoom-viewer]')) return clearZoom();
     const src = viewer.images[0];
@@ -108,6 +112,11 @@
     postItems = actions.postItems;
     downloads = actions.createDownloads({
       send: message => chrome.runtime.sendMessage(message),
+      showSaved(files, options) {
+        if (!contextValid() || chatPage()) return;
+        closeSaved?.();
+        closeSaved = actions.showSavedFiles(files, options);
+      },
       toast, t, refresh: scheduleScan, review: showReviewModal,
     });
     if (!chatPage()) loadDownloaded();
@@ -282,18 +291,16 @@
   // --- tweet helpers -------------------------------------------------------
 
   function statusInfoFromArticle(article) {
-    const links = article.querySelectorAll('a[href*="/status/"]');
-    for (const a of links) {
-      const m = (a.pathname || '').match(/^\/([^/]+)\/status\/(\d+)/);
-      if (m && a.querySelector('time')) return { screenName: m[1], tweetId: m[2] };
+    let fallback = null;
+    for (const a of article.querySelectorAll('a[href*="/status/"]')) {
+      if (a.origin !== location.origin || !overlays.ownsMedia(article, a)) continue;
+      const m = a.pathname.match(/^\/([\w]+)\/status\/(\d+)(?:\/(?:analytics|(?:photo|video)\/\d+))?\/?$/);
+      if (!m) continue;
+      const info = { screenName: m[1], tweetId: m[2] };
+      if (a.querySelector('time')) return info;
+      fallback ||= info;
     }
-    for (const a of links) {
-      const m = (a.pathname || '').match(/^\/([^/]+)\/status\/(\d+)/);
-      if (m) return { screenName: m[1], tweetId: m[2] };
-    }
-    // Fallback: a tweet detail page.
-    const p = window.location.pathname.match(/^\/([^/]+)\/status\/(\d+)/);
-    return p ? { screenName: p[1], tweetId: p[2] } : null;
+    return fallback;
   }
 
   function toast(text, kind, action, extra = null) {
@@ -887,7 +894,7 @@
       menu.appendChild(b);
     });
 
-    if (!info.chat && includeDrive) {
+    if (!info.chat && info.tweetId && includeDrive) {
       const sep = document.createElement('div');
       sep.className = 'xvd-menu__sep';
       menu.appendChild(sep);
@@ -960,7 +967,9 @@
       : state === 'failed' ? t('retryFailed')
       : state === 'partial' ? t('downloadPartial', keys.filter(k => downloads.state(k) === 'complete').length, keys.length)
       : '';
-    const label = status ? btn.dataset.label + ' · ' + status : btn.dataset.label;
+    const saved = state === 'complete' && !keys[0]?.startsWith('chat:');
+    const label = saved ? t('viewSavedLocation') : status ? btn.dataset.label + ' · ' + status : btn.dataset.label;
+    btn.setAttribute('aria-haspopup', saved ? 'dialog' : 'menu');
     btn.setAttribute('aria-label', label);
     btn.title = status ? label : btn.dataset.tip;
     btn.querySelector('.xvd-btn__stack').dataset.hint = label;
@@ -998,7 +1007,9 @@
         else saveChat(info);
         return;
       }
-      if (btn.dataset.xvdState === 'failed' && !e.altKey) requestDownload(info);
+      if (btn.dataset.xvdState === 'complete' && !e.altKey) {
+        if (e.isTrusted) requestDownload(info);
+      } else if (btn.dataset.xvdState === 'failed' && !e.altKey) requestDownload(info);
       else if (e.altKey || !settings.clickDownloadsImmediately) openQualityMenu(btn, info);
       else requestDownload(info);
     });
@@ -1014,16 +1025,12 @@
     return btn;
   }
 
-  // pbs.twimg.com/media/... = attached photos; .../card_img/... = the image on
-  // a link-preview card. Both are downloadable; profile_images / emoji are not.
-  const MEDIA_URL_RE = /pbs\.twimg\.com\/(media|card_img)\//;
-
-  // Collect both media types, including when X mounts the video after photos.
   function articleMedia(article, id = statusInfoFromArticle(article)?.tweetId) {
-    const hasVideo = !!article.querySelector(
+    const hasVideo = Array.from(article.querySelectorAll(
       '[data-testid="videoPlayer"], [data-testid="videoComponent"], video, [data-testid="playButton"]',
-    );
-    const links = id && article.querySelectorAll('a[href*="/status/' + id + '/photo/"]');
+    )).some(node => overlays.ownsMedia(article, node));
+    const links = id && Array.from(article.querySelectorAll('a[href*="/status/' + id + '/photo/"]'))
+      .filter(link => link.origin === location.origin && overlays.ownsMedia(article, link));
     if (links?.length) {
       const photos = overlays.galleryPhotos(links, photosByTweet.get(id)?.images);
       const kind = mediaKind(hasVideo, photos.images);
@@ -1031,12 +1038,11 @@
     }
     const imgs = [];
     for (const img of article.querySelectorAll(
-      '[data-testid="tweetPhoto"] img, a[href*="/photo/"] img, [data-testid^="card."] img',
+      '[data-testid="tweetPhoto"] img, a[href*="/photo/"] img, [data-testid^="card."] img, ' +
+      '[class~="group/article-card"] img, a[href] .x-image-shimmer img',
     )) {
-      // Video posters can use photo URLs and tweetPhoto wrappers too.
-      if (img.closest('[data-testid="videoPlayer"], [data-testid="videoComponent"], video')) continue;
-      const src = img.currentSrc || img.src || '';
-      if (MEDIA_URL_RE.test(src) && !imgs.includes(src)) imgs.push(src);
+      const src = overlays.postImage(article, img);
+      if (src && !imgs.includes(src)) imgs.push(src);
     }
     const kind = mediaKind(hasVideo, imgs);
     return kind ? { kind, hasVideo, images: imgs } : null;
@@ -1087,16 +1093,32 @@
     return link && photoActions(carousel || link.parentElement);
   }
 
+  function postActionBar(article) {
+    // New X layouts omit role=group. Locate the native row, skipping actions
+    // belonging to nested posts and avoiding individual button wrappers.
+    const own = selector => Array.from(article.querySelectorAll(selector))
+      .find(node => node.closest('article') === article);
+    const reply = own('[data-engagement-action="reply"]');
+    const like = own('[data-engagement-action="like"],[data-engagement-action="unlike"]');
+    let row = (reply || like)?.parentElement;
+    while (row && row !== article && like && !row.contains(like)) row = row.parentElement;
+    return row && row !== article ? row : own('[role="group"]');
+  }
+
   function decorate(article) {
     if (!settings.showTimelineButton || !mediaKind) return;
-    const info = statusInfoFromArticle(article);
-    let existing = article.querySelector(':scope .xvd-btn[data-post]');
-    if (existing && existing.dataset.post !== info?.tweetId) {
+    const post = statusInfoFromArticle(article);
+    const media = articleMedia(article, post?.tweetId || '');
+    // No permalink: never borrow the outer page's post for a card.
+    const info = post || (media?.kind === 'image' ? { screenName: '', tweetId: '' } : null);
+    const identity = post?.tweetId || media?.images[0]?.split('?')[0];
+    let existing = Array.from(article.querySelectorAll('.xvd-btn[data-post]'))
+      .find(btn => btn.closest('article') === article);
+    if (existing && (!info || existing.dataset.post !== identity)) {
       removeSlot(existing.closest('.xvd-slot'));
       existing = null;
     }
     if (!info) return;
-    const media = articleMedia(article, info.tweetId);
     const host = media?.kind === 'image' && detailPhotoHost(article);
     if (!media) {
       if (existing) removeSlot(existing.closest('.xvd-slot'));
@@ -1109,13 +1131,13 @@
       if (slot && host && slot.parentElement !== host) {
         slot.classList.add('xvd-photo-action');
         host.appendChild(slot);
-      } else if (slot && !host && slot.classList.contains('xvd-photo-action')) {
-        const bar = article.querySelector('[role="group"]');
-        if (bar) {
+      } else if (slot && !host) {
+        const bar = postActionBar(article);
+        if (bar && bar !== slot.parentElement) {
           const row = slot.parentElement;
           slot.classList.remove('xvd-photo-action');
           bar.appendChild(slot);
-          if (!row.childElementCount) row.remove();
+          if (row.hasAttribute('data-goodexts-photo-actions') && !row.childElementCount) row.remove();
         }
       }
       return;
@@ -1123,14 +1145,14 @@
 
     info.text = tweetText(article);
     info.article = article; // re-scanned at click time for freshly-loaded images
-    const group = host || article.querySelector('[role="group"]');
+    const group = host || postActionBar(article);
     if (!group) return;
     // X wraps each action button in a flex-row layout div; match that so the
     // button sits in the bar the same way its neighbours do.
     const slot = document.createElement('div');
     slot.className = host ? 'xvd-slot xvd-photo-action' : 'xvd-slot';
     const button = makeButton(info);
-    button.dataset.post = info.tweetId;
+    button.dataset.post = identity;
     slot.dataset.goodextsDownload = '';
     slot.appendChild(button);
     paint(button, publicItems(info, media).map(item => item.key));
@@ -1171,7 +1193,7 @@
   function scanOverlays() {
     const keep = new Set();
     function mount(element, info) {
-      const parent = (!info.chat && element.closest('[data-testid="swipe-to-dismiss"]')) || overlays.mediaParent(element);
+      const parent = info.frame || overlays.mediaParent(element);
       if (!parent) return;
       const old = mounted.get(element);
       const src = info.chat ? info.source.url : info.images[0];
@@ -1183,7 +1205,7 @@
       if (!mounted.has(element)) {
         const row = photoActions(parent);
         // X reserves the top-right corner for its post-details toggle.
-        if (parent.matches('[data-testid="swipe-to-dismiss"]')) {
+        if (info.frame) {
           row.style.right = '58px';
           row.style.top = '14px';
         }
@@ -1285,17 +1307,12 @@
       const article = document.querySelector('article a[href="' + examplePath + '"] time')?.closest('article');
       const btn = article?.querySelector('.xvd-btn[data-xvd-kind="image"]');
       const photo = article?.querySelector('[data-testid="tweetPhoto"] img');
-      if (!btn || !photoAnchor(btn)?.offsetWidth || !photo?.naturalWidth) return;
+      if (!btn?.offsetWidth || !photo?.naturalWidth) return;
       finish();
       showFirstPhotoTip(btn);
     };
     document.addEventListener('load', scheduleScan, { capture: true, signal });
     scheduleScan();
-  }
-
-  function photoAnchor(btn) {
-    if (btn.offsetWidth) return btn;
-    return btn.closest('[data-goodexts-actions]')?.parentElement.querySelector('[data-goodexts-trigger]');
   }
 
   function showFirstPhotoTip(btn) {
@@ -1316,13 +1333,12 @@
     arrow.setAttribute('aria-hidden', 'true');
     arrow.innerHTML = '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
       '<path stroke="white" stroke-width="7"/><path stroke="#075fa7" stroke-width="3.5"/></svg>';
-    // Draw in a downward coordinate system. CSS rotates it for the side menus.
     // Start under the bubble so the white outline never cuts across its edge.
-    function pointFromEdge(offset, length, direction = 1) {
+    function pointFromEdge(offset, length) {
       tip.style.setProperty('--arrow', offset + 'px');
       const middle = length / 2;
       const root = Math.abs(offset - middle) <= 32 ? middle : offset < middle ? 6 : length - 6;
-      const dx = Math.max(-36, Math.min(36, root - offset)) * direction;
+      const dx = Math.max(-36, Math.min(36, root - offset));
       const shaft = Math.abs(dx) < 2 ? 'M20 -4V35'
         : `M${20 + dx} -4 C${20 + dx} 16 20 11 20 35`;
       for (const line of arrow.querySelectorAll('path')) {
@@ -1331,7 +1347,9 @@
     }
     tip.append(copy, close, arrow);
     document.body.append(tip);
-    let anchor;
+    copy.textContent = t('firstPhotoHint');
+    btn.setAttribute('aria-describedby', tip.id);
+    btn.classList.add('xvd-first-target');
     const controller = new AbortController();
     const { signal } = controller;
     let frame;
@@ -1341,24 +1359,20 @@
     }
     window.addEventListener('scroll', queuePosition, { capture: true, passive: true, signal });
     window.addEventListener('resize', queuePosition, { signal });
-    document.addEventListener('toggle', queuePosition, { capture: true, signal });
     function dismiss() {
       controller.abort();
       clearInterval(timer);
       cancelAnimationFrame(frame);
       tip.remove();
-      unmark();
-    }
-    function unmark() {
-      anchor?.classList.remove('xvd-first-target');
-      if (anchor?.getAttribute('aria-describedby') === tip.id) anchor.removeAttribute('aria-describedby');
+      btn.classList.remove('xvd-first-target');
+      if (btn.getAttribute('aria-describedby') === tip.id) btn.removeAttribute('aria-describedby');
     }
     close.onclick = dismiss;
     close.onkeydown = e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         dismiss();
-        anchor.focus({ preventScroll: true });
+        btn.focus({ preventScroll: true });
       }
     };
     for (const type of ['click', 'contextmenu']) btn.addEventListener(type, dismiss, { signal, capture: true });
@@ -1367,52 +1381,16 @@
     }, { signal, capture: true });
     window.addEventListener('pagehide', dismiss, { signal });
     const end = Date.now() + 60000;
-    const first = photoAnchor(btn);
-    const initial = first.getBoundingClientRect();
-    if (initial.top < 90 || initial.bottom > innerHeight - 90) first.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const initial = btn.getBoundingClientRect();
+    if (initial.top < 90 || initial.bottom > innerHeight - 90) btn.scrollIntoView({ block: 'center', behavior: 'instant' });
     let previous = '';
     function place() {
       frame = 0;
       if (!btn.isConnected || location.pathname !== examplePath || !contextValid() || Date.now() > end) return dismiss();
-      const next = photoAnchor(btn);
-      if (!next) return dismiss();
-      if (anchor !== next) {
-        unmark();
-        anchor = next;
-        anchor.setAttribute('aria-describedby', tip.id);
-        anchor.classList.add('xvd-first-target');
-        copy.textContent = anchor === btn ? t('firstPhotoHint') : t('firstPhotoMenu');
-      }
-      const r = anchor.getBoundingClientRect();
+      const r = btn.getBoundingClientRect();
       if (!r.width || r.bottom < 0 || r.top > innerHeight) return dismiss();
-      // The shared GoodExts menu opens vertically in the browser's top layer.
-      // Point from its side so the other actions never obscure the hint.
-      const menu = anchor.closest('[data-goodexts-actions]');
-      if (menu) {
-        const box = menu.getBoundingClientRect();
-        const onLeft = box.left >= innerWidth - box.right;
-        const available = (onLeft ? box.left : innerWidth - box.right) - 52;
-        const key = [available, r.top, r.left, innerWidth, onLeft].join(',');
-        if (key !== previous) {
-          previous = key;
-          tip.dataset.side = onLeft ? 'left' : 'right';
-          tip.classList.remove('xvd-first-below');
-          tip.style.maxWidth = Math.min(300, available) + 'px';
-          tip.style.left = (onLeft ? box.left - 42 - tip.offsetWidth : box.right + 42) + 'px';
-          const y = r.top + r.height / 2;
-          const top = Math.max(6, Math.min(y - tip.offsetHeight / 2 - 18, innerHeight - tip.offsetHeight - 6));
-          tip.style.top = top + 'px';
-          pointFromEdge(y - top, tip.offsetHeight, onLeft ? -1 : 1);
-        }
-        return;
-      }
-      if (tip.dataset.side) {
-        delete tip.dataset.side;
-        tip.style.maxWidth = '';
-        previous = '';
-      }
       const center = r.left + r.width / 2;
-      const preferred = anchor.closest('.xvd-photo-action')
+      const preferred = btn.closest('.xvd-photo-action')
         ? center - tip.offsetWidth - 22 : center - tip.offsetWidth / 2;
       const left = Math.max(10, Math.min(preferred, innerWidth - tip.offsetWidth - 10));
       const below = r.top < tip.offsetHeight + 110;
@@ -1449,22 +1427,37 @@
 
   function scheduleScan() {
     if (!contextValid()) return;
-    if (scanTimer) return;
-    scanTimer = requestAnimationFrame(() => {
-      scanTimer = 0;
-      try {
-        scan();
-      } catch (_) {
-        /* ignore */
-      }
-    });
+    if (!scanTimer) scanTimer = requestAnimationFrame(flushScan);
+    // Occluded Chrome windows can retain focus while suspending animation frames.
+    if (!scanFallback && (document.hasFocus() || !document.hidden)) {
+      scanFallback = setTimeout(flushScan, 350);
+    }
+  }
+
+  function flushScan() {
+    if (!scanTimer) return;
+    cancelAnimationFrame(scanTimer);
+    clearTimeout(scanFallback);
+    scanTimer = scanFallback = 0;
+    try {
+      scan();
+    } catch (_) {
+      /* ignore */
+    }
   }
 
   mo = new MutationObserver(scheduleScan);
   function startObserver() {
     if (!contextValid()) return;
-    if (!document.body) return void requestAnimationFrame(startObserver);
+    if (!document.body) {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startObserver, { once: true });
+      }
+      return;
+    }
     watchOwner();
+    document.addEventListener('visibilitychange', scheduleScan);
+    window.addEventListener('focus', scheduleScan);
     mo.observe(document.body, observeMedia);
     window.addEventListener('popstate', scheduleScan);
     window.addEventListener('resize', scheduleScan);
@@ -1508,7 +1501,7 @@
       let current = p ? { screenName: p[1], tweetId: p[2] } : null;
       if (!current) {
         const art = document.querySelector('article');
-        if (art) current = statusInfoFromArticle(art);
+        if (art && overlays) current = statusInfoFromArticle(art);
       }
       const rec = current && mediaByTweet.get(current.tweetId);
       sendResponse({

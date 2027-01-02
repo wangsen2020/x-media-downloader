@@ -1,3 +1,4 @@
+import { photoFrame } from '../src/lib/media-overlays.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -65,4 +66,16 @@ test('a stale claim expires, a live owner synchronously reclaims and late handof
   assert.equal(scans, 1);
   ctx.stopZoom();
   assert.equal(cleanups, 1);
+});
+
+test('modern photo host is scoped to its dialog and separate from native transforms', () => {
+  const slide = { classList: new Set(['[container-type:size]']) };
+  slide.classList.contains = slide.classList.has;
+  const group = { parentElement: { parentElement: slide }, closest: () => ({}) };
+  const img = { closest: s => s.includes('group/photo') ? group : null };
+  assert.equal(photoFrame(img), slide);
+  group.closest = () => null;
+  assert.equal(photoFrame(img), null);
+  const legacy = {};
+  assert.equal(photoFrame({ closest: () => legacy }), legacy);
 });

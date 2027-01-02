@@ -1,9 +1,10 @@
 import { mediaKeyFromUrl } from './media.js';
+export { showSavedFiles } from './saved-files.js';
 
 export function postItems(info, media, video, choice, targetKind) {
   const base = {
     type: 'xvd:download', tweetId: info.tweetId, screenName: info.screenName,
-    tweetUrl: `https://x.com/${info.screenName}/status/${info.tweetId}`, text: info.text || '',
+    tweetUrl: info.tweetId ? `https://x.com/${info.screenName}/status/${info.tweetId}` : '', text: info.text || '',
   };
   const items = [];
   if (targetKind !== 'image' && media.kind !== 'image') {
@@ -17,7 +18,7 @@ export function postItems(info, media, video, choice, targetKind) {
       if (seen.has(key)) return;
       seen.add(key);
       items.push({ key, message: {
-        ...base, kind: 'image', images: [url], size: targetKind === 'image' ? choice || 'orig' : 'orig',
+        ...base, kind: 'image', tweetUrl: base.tweetUrl || url, images: [url], size: targetKind === 'image' ? choice || 'orig' : 'orig',
         imageIndex: media.imageIndex ?? media.imageIndexes?.[index] ?? index,
         imageCount: media.imageCount || media.images.length,
       } });
@@ -27,7 +28,7 @@ export function postItems(info, media, video, choice, targetKind) {
 }
 
 // One client ID per file. A tiny file may finish before sendMessage resolves.
-export function createDownloads({ send, toast, t, refresh, review }) {
+export function createDownloads({ send, toast, t, refresh, review, showSaved }) {
   const active = new Map();
   const pending = new Map();
   const outcomes = new Map();
@@ -36,7 +37,7 @@ export function createDownloads({ send, toast, t, refresh, review }) {
   function setDownloaded(index) {
     const previous = downloaded;
     downloaded = index || {};
-    for (const [key, state] of outcomes) {
+    for (const [key, { state }] of outcomes) {
       if (key.startsWith('chat:')) continue;
       if (state === 'complete' || (downloaded[key] && downloaded[key].at !== previous[key]?.at)) outcomes.delete(key);
     }
@@ -45,7 +46,7 @@ export function createDownloads({ send, toast, t, refresh, review }) {
 
   function state(key) {
     if (active.has(key)) return 'busy';
-    return outcomes.get(key) || (downloaded[key] ? 'complete' : 'idle');
+    return outcomes.get(key)?.state || (downloaded[key] ? 'complete' : 'idle');
   }
 
   function aggregate(keys) {
@@ -68,7 +69,7 @@ export function createDownloads({ send, toast, t, refresh, review }) {
     let timer;
     try {
       const reply = await send({ ...item.message, clientId, force });
-      if (reply?.duplicate) return { item, duplicate: reply.at };
+      if (reply?.duplicate) return { item, duplicate: true, saved: reply };
       if (!reply?.ok) {
         const image = item.message.kind === 'image';
         throw new Error(image
@@ -81,7 +82,7 @@ export function createDownloads({ send, toast, t, refresh, review }) {
       const status = await done;
       if (status === 'unknown') return { item, unknown: true };
       if (status !== 'complete') throw new Error(t('optionsStateInterrupted'));
-      return { item };
+      return { item, saved: item.message.type === 'xvd:download' ? reply : null };
     } catch (error) {
       return { item, error: item.saveBlob || item.message.type === 'xvd:chat-save'
         ? t('optionsStateInterrupted') : error.message };
@@ -92,9 +93,25 @@ export function createDownloads({ send, toast, t, refresh, review }) {
     }
   }
 
+  function locations(items) {
+    const files = items.map(item => {
+      const latest = outcomes.get(item.key)?.saved;
+      const indexed = downloaded[item.key];
+      // The completion index contains the path after Save As or auto-renaming.
+      const saved = indexed && (!latest || latest.downloadId === indexed.downloadId)
+        ? indexed : latest || {};
+      return { filename: saved.filename, downloadId: saved.downloadId, retry: () => run([item], true) };
+    });
+    showSaved(files, { send, t, retryAll: () => run(items, true) });
+  }
+
   async function run(items, force = false) {
     const jobs = items.filter(item => !active.has(item.key) && (!item.valid || item.valid()));
     if (!jobs.length) return;
+    if (!force && jobs.every(item => item.message.type === 'xvd:download' && state(item.key) === 'complete')) {
+      locations(jobs);
+      return;
+    }
     let reviewed = false;
     const started = [];
     const progress = setTimeout(() => {
@@ -120,14 +137,14 @@ export function createDownloads({ send, toast, t, refresh, review }) {
         }
       });
       if (result.unknown) outcomes.delete(item.key);
-      else outcomes.set(item.key, result.error ? 'failed' : 'complete');
+      else outcomes.set(item.key, { state: result.error ? 'failed' : 'complete', saved: result.saved });
       if (outcomes.size > 512) outcomes.delete(outcomes.keys().next().value);
       refresh();
       return result;
     }));
     clearTimeout(progress);
     const failed = results.filter(r => r.error);
-    const duplicates = results.filter(r => r.duplicate != null);
+    const duplicates = results.filter(r => r.duplicate);
     const complete = results.filter(r => !r.error && !r.unknown).length;
     if (results.some(r => r.unknown)) {
       toast(t('downloadUnknown'), 'error', null, { closable: true });
@@ -137,8 +154,7 @@ export function createDownloads({ send, toast, t, refresh, review }) {
       toast(text, 'error', () => run(failed.map(r => r.item).filter(i => state(i.key) === 'failed'), true),
         { closable: true, retryTitle: t('retryFailed') });
     } else if (duplicates.length) {
-      toast(t('toastAlready', new Date(duplicates[0].duplicate).toLocaleDateString()), '',
-        () => run(duplicates.map(r => r.item), true), { closable: true });
+      locations(duplicates.map(r => r.item));
     }
   }
 

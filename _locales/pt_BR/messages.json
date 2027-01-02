@@ -1,7 +1,4 @@
 {
-  "firstPhotoMenu": {
-    "message": "Abra este menu para ver a opção de download"
-  },
   "firstPhotoHint": {
     "message": "Clique aqui para baixar esta foto"
   },
@@ -519,15 +516,26 @@
       }
     }
   },
-  "toastAlready": {
-    "message": "Já baixado · $DATE$",
-    "description": "Toast when this media is already in the downloaded index",
-    "placeholders": {
-      "date": {
-        "content": "$1",
-        "example": "4/2/2026"
-      }
-    }
+  "viewSavedLocation": {
+    "message": "Ver local do download"
+  },
+  "savedLocation": {
+    "message": "Local do download"
+  },
+  "checkingLocation": {
+    "message": "Buscando arquivo…"
+  },
+  "revealSaved": {
+    "message": "Mostrar na pasta"
+  },
+  "savedMissing": {
+    "message": "O arquivo foi movido ou excluído."
+  },
+  "savedUnavailable": {
+    "message": "O registro de download do navegador não está disponível."
+  },
+  "redownloadAll": {
+    "message": "Baixar tudo novamente"
   },
   "toastNoImage": {
     "message": "Não foi possível encontrar uma imagem para baixar neste post",

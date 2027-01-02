@@ -73,6 +73,34 @@ test('gallery keeps media identity across sizes, reposts and downloaded index cl
   assert.equal(downloads.aggregate(keys), 'idle');
 });
 
+test('saved marks open their own locations without resaving or scanning unrelated history', async () => {
+  const sent = [];
+  let files;
+  const downloads = createDownloads({
+    send: async msg => {
+      sent.push(msg);
+      downloads.finish({ ...msg, state: 'complete' });
+      return { ok: true, downloadId: 15, filename: 'new.jpg' };
+    },
+    showSaved(list) { files = list; }, refresh() {}, review() {}, t: k => k, toast: assert.fail,
+  });
+  const index = Object.fromEntries(keys.map((k, i) => [k, { downloadId: i, filename: i + '.jpg' }]));
+  downloads.setDownloaded(new Proxy(index, { ownKeys() { throw Error('index scan'); } }));
+  await downloads.run(gallery);
+  assert.equal(sent.length, 0);
+  assert.deepEqual(files.map(f => f.downloadId), [0, 1, 2]);
+  await downloads.run([gallery[1]]);
+  assert.equal(files.length, 1);
+  assert.equal(files[0].filename, '1.jpg');
+  await files[0].retry();
+  assert.deepEqual(sent.map(m => [m.imageIndex, m.force]), [[1, true]]);
+  await downloads.run([gallery[1]]);
+  assert.equal(files[0].downloadId, 15);
+  downloads.setDownloaded({});
+  await downloads.run([gallery[1]]);
+  assert.equal(sent.length, 2);
+});
+
 test('waits for terminal events, ignores repeated clicks and retries only the interrupted file', async () => {
   const requests = [];
   const { downloads, toasts } = setup(async msg => {
